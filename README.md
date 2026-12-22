@@ -51,3 +51,7 @@ Shows permittivity and conductivity with location, temperature, humidity, age an
 - If ignored: average of male and female, age 50, 25 °C, 44% humidity.
 - The sizes of the humidity, temperature and age effects are assumptions.
 - `data/city_climate.csv` holds 27 places: average daytime highs and yearly humidity for 1961 to 1990, from currentresults.com. Coordinates are approximate.
+
+## Switches in the calculator
+
+Humidity, air temperature, age, sex (and height for lung) and the added material each have an on/off switch beside the result. The table starts from the basic value and shows the running value after each part, so the last line is the actual value. A part that is off stays at its reference: average of male and female, age 50, 25 °C, 44% humidity, 170 cm, nothing added. For tissues other than skin and lung, only the added material has a switch.

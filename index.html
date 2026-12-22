@@ -48,9 +48,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fluid)}
 #fac{margin-top:14px}#fac div{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px;padding:6px 0;border-bottom:1px solid var(--mute);font-size:15px}#fac div>:not(:first-child){text-align:right}#fac .h{font-weight:600}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .big b{display:block;font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;color:var(--fluid)}
+#was{margin:8px 0 0}#who .two label{grid-column:auto}#fac small{display:block;font-size:13px;color:var(--mute)}#fac .pr{align-items:center;padding:3px 0}#fac .pr label{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:400;font-size:16px;cursor:pointer}#fac .pr[hidden]{display:none}#fac .tot{font-size:17px;font-weight:800;border-bottom:0}
+#fac input[role=switch]{appearance:none;flex:none;width:44px;height:26px;margin:0;padding:0;border:1px solid var(--mute);border-radius:13px;background:var(--field);position:relative;cursor:pointer}#fac input[role=switch]::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:left .15s}#fac input[role=switch]:checked{background:var(--fluid);border-color:var(--fluid)}#fac input[role=switch]:checked::after{left:21px;background:#fff}#fac input[role=switch]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#fac input[role=switch]::after{transition:none}}
+.work :disabled{opacity:.5;cursor:not-allowed}#tissue{margin-top:18px;aspect-ratio:480/200}
 #msg{min-height:24px;margin:12px 0 0;font-weight:600}
 @media(min-width:641px){.work>div:last-child{position:sticky;top:16px;align-self:start}}
-@media(max-width:640px){.work{grid-template-columns:minmax(0,1fr)}#tissue{aspect-ratio:480/230}}
+@media(max-width:640px){.work{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="band top"><div class="in">
 <h1>Cole-Cole tissue calculator</h1>
@@ -66,7 +70,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fluid)}
 </div>
 <div id="who"><h2 class="sm">Person and climate</h2>
 <div class="two">
-<label>Use these factors<select id="on"><option value="yes">Yes</option><option value="no">No</option></select></label>
 <label>Sex<select id="sex"><option value="M">Male</option><option value="F">Female</option></select></label>
 <label>Age (years)<input type="number" id="age" min="18" max="90" step="1" inputmode="numeric"></label>
 <label id="hbox">Height (cm)<input type="number" id="height" min="140" max="210" step="any" inputmode="decimal"></label>
@@ -83,8 +86,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fluid)}
 <p id="msg" role="status"></p>
 </div>
 <div>
+<div class="big num"><div><b id="oE"></b>Eps (εr) <span id="dE" class="mute"></span></div><div><b id="oS"></b>Conductivity (S/m) <span id="dS" class="mute"></span></div></div>
+<p id="was" class="num"></p>
+<div id="fac" class="num"><div class="h"><span>Switch each part on or off</span><span>Eps</span><span>S/m</span></div>
+<div><span id="v0N"></span><span id="v0E"></span><span id="v0S"></span></div><div class="pr " id="xrH"><label><input type="checkbox" role="switch" data-w="wH"><span>Humidity <span class="mute" id="xnH"></span></span></label><span id="xeH"></span><span id="xsH"></span></div><div class="pr " id="xrT"><label><input type="checkbox" role="switch" data-w="wT"><span>Air temperature <span class="mute" id="xnT"></span></span></label><span id="xeT"></span><span id="xsT"></span></div><div class="pr " id="xrA"><label><input type="checkbox" role="switch" data-w="wA"><span>Age <span class="mute" id="xnA"></span></span></label><span id="xeA"></span><span id="xsA"></span></div><div class="pr " id="xrS"><label><input type="checkbox" role="switch" data-w="wS"><span>Sex <span class="mute" id="xnS"></span></span></label><span id="xeS"></span><span id="xsS"></span></div><div class="pr " id="xrI"><label><input type="checkbox" role="switch" data-w="wI"><span>Height <span class="mute" id="xnI"></span></span></label><span id="xeI"></span><span id="xsI"></span></div><div class="pr " id="xrF"><label><input type="checkbox" role="switch" data-w="wF"><span><span id="xName"></span> <span class="mute" id="xnF"></span></span></label><span id="xeF"></span><span id="xsF"></span></div>
+<div class="h tot"><span>Actual value</span><span id="tE"></span><span id="tS"></span></div></div>
+<div class="btns" id="allB"><button type="button" class="plain" id="allOn">All on</button><button type="button" class="plain" id="allOff">All off</button></div>
+<div hidden><input type="hidden" id="wH"><input type="hidden" id="wT"><input type="hidden" id="wA"><input type="hidden" id="wS"><input type="hidden" id="wI"><input type="hidden" id="wF"></div>
 <svg id="tissue" viewBox="0 0 480 416" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tissue cells with the added material between them, drawn to the chosen percentage"></svg>
-<div class="big num"><div><b id="oE"></b>Eps (εr) <span id="dE" class="mute"></span></div><div><b id="oS"></b>Conductivity (S/m) <span id="dS" class="mute"></span></div></div><div id="fac" class="num"></div>
 </div></div></div></header>
 
 <style>
@@ -130,7 +139,7 @@ details{margin-top:16px}summary{cursor:pointer;padding:10px 0;font-weight:600}
 </style>
 <section class="band" id="compare"><div class="in"><h2>Compare people and cities</h2><p class="mute">Values with <span id="cp"></span>% added. The highlighted row is closest to your inputs.</p>
 <div class="cmp"><div id="cityBox"><h3>By city, dry to humid</h3><div class="scroll"><table class="num"><thead><tr><th>City</th><th>RH %</th><th>Male Eps</th><th>Male S/m</th><th>Female Eps</th><th>Female S/m</th></tr></thead><tbody id="cityRows"></tbody></table></div></div>
-<div><h3>By age</h3><table class="num"><thead><tr><th>Age</th><th>Male Eps</th><th>Male S/m</th><th>Female Eps</th><th>Female S/m</th></tr></thead><tbody id="ageRows"></tbody></table></div></div></div></section>
+<div id="ageBox"><h3>By age</h3><table class="num"><thead><tr><th>Age</th><th>Male Eps</th><th>Male S/m</th><th>Female Eps</th><th>Female S/m</th></tr></thead><tbody id="ageRows"></tbody></table></div></div></div></section>
 <style>
 #parts .pick label{flex:1 1 180px}#parts td button{min-height:40px;padding:0 6px;background:none;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}#parts tr.gh td{font-weight:800;font-size:18px;padding-top:22px;text-align:left}#parts thead th{position:sticky;top:0;background:light-dark(#fdeee7,#2a1713)}#parts .tall{max-height:640px}
 @media(max-width:560px){#parts .hs{display:none}}
@@ -299,8 +308,9 @@ input[type=file]{width:100%;min-height:44px}.plain{background:none;color:var(--i
 {
 const $=i=>document.getElementById(i), E0=8.8541878128e-12;
 const DEF={t:'solid',
- solid:{preset:'skin',add:'edema',addE:'68.70581',addS:'1.87153',mildN:'Mild',severeN:'Severe',rho2:'1005',heat2:'0.6',on:'yes',sex:'M',age:'40',height:'170',airT:'30',city:'Mumbai',rh:'75',eps:'39.43334',sig:'1.07166',ghz:'1.5',air:'0',pct:'15',mild:'10',severe:'30',from:'10',to:'20',step:'1',mname:'Skin',rho:'1109',heat:'0.37'},
- lung:{preset:'lung',add:'edema',addE:'68.70581',addS:'1.87153',mildN:'Mild',severeN:'Severe',rho2:'1005',heat2:'0.6',on:'yes',sex:'M',age:'40',height:'170',airT:'30',city:'Mumbai',rh:'75',eps:'10.97',sig:'0.223',ghz:'1.5',air:'72.5',pct:'15',mild:'24',severe:'43',from:'10',to:'20',step:'1',mname:'Lung',rho:'1050',heat:'0.4'}};
+ solid:{preset:'skin',add:'edema',addE:'68.70581',addS:'1.87153',mildN:'Mild',severeN:'Severe',rho2:'1005',heat2:'0.6',sex:'M',age:'40',height:'170',airT:'30',city:'Mumbai',rh:'75',eps:'39.43334',sig:'1.07166',ghz:'1.5',air:'0',pct:'15',mild:'10',severe:'30',from:'10',to:'20',step:'1',mname:'Skin',rho:'1109',heat:'0.37'},
+ lung:{preset:'lung',add:'edema',addE:'68.70581',addS:'1.87153',mildN:'Mild',severeN:'Severe',rho2:'1005',heat2:'0.6',sex:'M',age:'40',height:'170',airT:'30',city:'Mumbai',rh:'75',eps:'10.97',sig:'0.223',ghz:'1.5',air:'72.5',pct:'15',mild:'24',severe:'43',from:'10',to:'20',step:'1',mname:'Lung',rho:'1050',heat:'0.4'}};
+for(const t of ['solid','lung'])Object.assign(DEF[t],{wH:'yes',wT:'yes',wA:'yes',wS:'yes',wI:'yes',wF:'yes'});
 const ids=Object.keys(DEF.solid), KEY='tissue-calc-2';
 let S=JSON.parse(JSON.stringify(DEF));
 const CITY={Kota:44,Indore:50,Nagpur:53,'New Delhi':54,Ahmedabad:55,Agra:56,Hyderabad:56,Allahabad:59,Pune:59,Ludhiana:63,Amritsar:65,Bengaluru:65,Mukteswar:66,Bhubaneswar:70,Chennai:70,Srinagar:70,Kolkata:71,Visakhapatnam:72,Mumbai:75,Panaji:76,'Pamban Island':76,Guwahati:77,Minicoy:77,Thiruvananthapuram:78,Dibrugarh:79,'Port Blair':79,Cherrapunji:81};
@@ -335,15 +345,20 @@ function normal(name,ghz,air){
   if(name==='lung'){const A=kc(air/100);return {e:A.K*e+A.c,s:A.K*s}}
   return {e,s};
 }
+const onn=i=>$(i).value!=='no',sws=()=>({Humidity:onn('wH'),Temperature:onn('wT'),Age:onn('wA'),Sex:onn('wS'),Height:onn('wI')});
+const anyOn=lung=>{const w=sws();return w.Age||w.Sex||(lung?w.Height:w.Humidity||w.Temperature)};
 const kc=f=>({K:2*(1-f)/(2+f), c:9*f/((2+f)*(2+f))});
 const psat=t=>.61094*Math.exp(17.625*t/(t+243.04));
 function skinT(t,rh){const pa=psat(t)*rh/100;return {pa,t:30+.138*t+.254*Math.min(pa,4.8)-.57*.1+.00128*58-.553*.5}}
 const TREF=skinT(25,44).t;
 function skinAdj(e,s,p){ // e,s: average of male and female, age 50, 25 C air, 44 % humidity
-  const dry=normal('skin',p.ghz,0),wet=normal('wet',p.ghz,0),h=Math.max(0,(p.rh-44)/56),T=skinT(p.airT,p.rh),d=T.t-TREF;
-  const fs=p.sex==='M'?33.2/31.3:p.sex==='F'?29.4/31.3:1,fa=1+(p.sex==='M'?.0005:.001)*(p.age-50);
+  const w=p.sw||{},no=k=>w[k]===false,rh=no('Humidity')?44:p.rh,dry=normal('skin',p.ghz,0),wet=normal('wet',p.ghz,0),h=Math.max(0,(rh-44)/56),T=skinT(p.airT,rh),d=no('Temperature')?0:T.t-TREF;
+  const fs=no('Sex')?1:p.sex==='M'?33.2/31.3:p.sex==='F'?29.4/31.3:1,fa=no('Age')?1:1+(no('Sex')?.00075:p.sex==='M'?.0005:.001)*(p.age-50);
   const L=[['Humidity',1+h*(wet.e-dry.e)/e,s?1+h*(wet.s-dry.s)/s:1],['Sex',fs,fs],['Age',fa,fa],['Temperature',1-.004*d,1+.015*d]];
   return {L,h,T,d,fs,fa,e:L.reduce((a,x)=>a*x[1],e),s:L.reduce((a,x)=>a*x[2],s)};
+}
+function lungAir(p){ // air share with only the switched-on factors; the rest: mean of the sexes, age 50, 170 cm
+  const w=p.sw,q={age:w.Age?p.age:50,height:w.Height?p.height:170},a=x=>airPct({...q,sex:x}).air;return w.Sex?a(p.sex):(a('M')+a('F'))/2;
 }
 function airPct(p){ // share of air in a normal lung, lying down, mid-breath
   const m=p.sex==='M',h=p.height/100,frc=m?2.34*h+.009*p.age-1.09:2.24*h+.001*p.age-1,vt=((m?50:45.5)+.91*(p.height-152.4))*16.4/1000,va=.75*frc+.25;
@@ -351,7 +366,7 @@ function airPct(p){ // share of air in a normal lung, lying down, mid-breath
 }
 function other(o,ch){ // the same case for another person or city
   const p={...o,...ch};
-  if(o.lung){const A=kc(o.air/100),eh=(o.eps-A.c)/A.K,sh=o.sig/A.K;p.air=airPct(p).air;const B=kc(p.air/100);p.eps=B.K*eh+B.c;p.sig=B.K*sh}
+  if(o.lung){const A=kc(o.air/100),eh=(o.eps-A.c)/A.K,sh=o.sig/A.K;p.air=lungAir(p);const B=kc(p.air/100);p.eps=B.K*eh+B.c;p.sig=B.K*sh}
   else{const a=skinAdj(o.eps0,o.sig0,p);p.eps=a.e;p.sig=a.s}
   return calc(p,o.pct);
 }
@@ -417,7 +432,7 @@ function read(){
   o.eps=v('eps',1,200,'Eps');o.sig=v('sig',0,50,'Conductivity');o.ghz=v('ghz',.1,20,'Frequency');
   o.addE=v('addE',1,200,'Added Eps');o.addS=v('addS',0,50,'Added conductivity');o.air=o.lung?v('air',0,90,'Air'):0;o.pct=v('pct',0,60,'Added amount');o.mild=v('mild',0,60,'First case');o.severe=v('severe',0,60,'Second case');
   o.from=v('from',0,60,'Range start');o.to=v('to',0,60,'Range end');o.step=v('step',.1,60,'Step');
-  o.kind=o.lung?'lung':/skin/.test($('preset').value)?'skin':'other';o.use=o.kind!=='other'&&$('on').value==='yes';o.sex=$('sex').value;o.eps0=o.eps;o.sig0=o.sig;
+  o.kind=o.lung?'lung':/skin/.test($('preset').value)?'skin':'other';o.sw=sws();o.fluid=onn('wF');if(!o.fluid)o.pct=0;o.use=o.kind!=='other'&&anyOn(o.lung);o.sex=$('sex').value;o.eps0=o.eps;o.sig0=o.sig;
   if(o.use){o.age=v('age',18,90,'Age');if(o.lung)o.height=v('height',140,210,'Height');else{o.airT=v('airT',20,50,'Air temperature');o.rh=v('rh',5,100,'Humidity')}}
   if(!bad.length&&o.use&&!o.lung){o.adj=skinAdj(o.eps,o.sig,o);o.eps=o.adj.e;o.sig=o.adj.s}
   if(G[$('preset').value]&&G[$('preset').value].tab&&(o.ghz<.5||o.ghz>4.5))bad.unshift('This gland has values only from 0.5 to 4.5 GHz');
@@ -454,30 +469,58 @@ function chart(id,k,o,n){
 function steps(o,r){
   const x=r.x,y=1-x,q=fx(x,3),z=fx(y,3),a=[];
   if(o.use&&!o.lung){const A=o.adj,d=normal('skin',o.ghz,0),w=normal('wet',o.ghz,0);
-   a.push(['Humidity and skin temperature',[`Wetness h = (${o.rh} − 44) ÷ 56${o.rh<44?', held at 0':''} = ${fx(A.h,3)}`,`Vapour pressure = ${fx(A.T.pa,2)} kPa`,`Skin temperature = ${fx(A.T.t,2)} °C, so ΔT = ${fx(A.T.t,2)} − ${fx(TREF,2)} = ${fx(A.d,2)}`]]);
-   a.push(['Sex and age factors',[`Sex = ${o.sex==='M'?'33.2':'29.4'} ÷ 31.3 = ${fx(A.fs,4)}`,`Age = 1 + ${o.sex==='M'?'0.0005':'0.0010'}(${o.age} − 50) = ${fx(A.fa,4)}`]]);
+   a.push(['Humidity and skin temperature',[o.sw.Humidity?`Wetness h = (${o.rh} − 44) ÷ 56${o.rh<44?', held at 0':''} = ${fx(A.h,3)}`:'Humidity is off, so h = 0',...(o.sw.Temperature?[`Vapour pressure = ${fx(A.T.pa,2)} kPa${o.sw.Humidity?'':' at 44% humidity'}`,`Skin temperature = ${fx(A.T.t,2)} °C, so ΔT = ${fx(A.T.t,2)} − ${fx(TREF,2)} = ${fx(A.d,2)}`]:['Air temperature is off, so ΔT = 0'])]]);
+   a.push(['Sex and age factors',[o.sw.Sex?`Sex = ${o.sex==='M'?'33.2':'29.4'} ÷ 31.3 = ${fx(A.fs,4)}`:'Sex is off, so its factor = 1',o.sw.Age?`Age = 1 + ${!o.sw.Sex?'0.00075':o.sex==='M'?'0.0005':'0.0010'}(${o.age} − 50) = ${fx(A.fa,4)}`:'Age is off, so its factor = 1']]);
    a.push(['Normal skin for this person',[`Eps = [${fx(o.eps0,3)} + ${fx(w.e-d.e,3)}(${fx(A.h,3)})] × ${fx(A.fs,4)} × ${fx(A.fa,4)} × [1 − 0.004(${fx(A.d,2)})] = ${fx(A.e,2)}`,`Conductivity = [${fx(o.sig0,4)} + ${fx(w.s-d.s,4)}(${fx(A.h,3)})] × ${fx(A.fs,4)} × ${fx(A.fa,4)} × [1 + 0.015(${fx(A.d,2)})] = ${fx(A.s,3)} S/m`]]);}
-  if(o.use&&o.lung){const A=airPct(o),m=o.sex==='M';a.push(['Air in this person\'s lung',[`Resting air = ${m?'2.34':'2.24'}(${fx(o.height/100,2)}) + ${m?'0.009':'0.001'}(${o.age}) − ${m?'1.09':'1.00'} = ${fx(A.frc,3)} L`,`Air lying down = 0.75(${fx(A.frc,3)}) + 0.25 = ${fx(A.va,3)} L`,`Air share = ${fx(A.va,3)} ÷ (${fx(A.vt,3)} + ${fx(A.va,3)}) = ${fx(A.air,1)}%`]]);}
+  if(o.use&&o.lung&&!(o.sw.Sex&&o.sw.Age&&o.sw.Height))a.push(['Air in the lung with the parts you switched on',[`Sex: ${o.sw.Sex?(o.sex==='M'?'male':'female'):'off, mean of male and female'}`,`Age: ${o.sw.Age?o.age:'off, 50'}`,`Height: ${o.sw.Height?o.height+' cm':'off, 170 cm'}`,`Air share = ${fx(o.air,1)}%`]]);
+  else if(o.use&&o.lung){const A=airPct(o),m=o.sex==='M';a.push(['Air in this person\'s lung',[`Resting air = ${m?'2.34':'2.24'}(${fx(o.height/100,2)}) + ${m?'0.009':'0.001'}(${o.age}) − ${m?'1.09':'1.00'} = ${fx(A.frc,3)} L`,`Air lying down = 0.75(${fx(A.frc,3)}) + 0.25 = ${fx(A.va,3)} L`,`Air share = ${fx(A.va,3)} ÷ (${fx(A.vt,3)} + ${fx(A.va,3)}) = ${fx(A.air,1)}%`]]);}
   a.push(['Added material at '+o.ghz+' GHz',[`Eps = ${fx(r.F.e,2)}`,`Conductivity = ${fx(r.F.s,3)} S/m`]]);
   if(o.lung)a.push(['Take the air out of the normal lung',[`K = 2(1 − ${fx(r.f0,3)}) ÷ (2 + ${fx(r.f0,3)}) = ${fx(r.A.K,4)}`,`c = 9(${fx(r.f0,3)}) ÷ (2 + ${fx(r.f0,3)})² = ${fx(r.A.c,4)}`,`Eps = (${o.eps} − ${fx(r.A.c,4)}) ÷ ${fx(r.A.K,4)} = ${fx(r.eh,2)}`,`Conductivity = ${o.sig} ÷ ${fx(r.A.K,4)} = ${fx(r.sh,3)} S/m`]]);
   a.push([o.lung?'Mix it into the airless tissue':'Mix it into the normal tissue',[`Eps = ${z}(${fx(r.eh,3)}) + ${q}(${fx(r.F.e,3)}) = ${fx(r.em,2)}`,`Conductivity = ${z}(${fx(r.sh,4)}) + ${q}(${fx(r.F.s,4)}) = ${fx(r.sm,3)} S/m`]]);
   if(o.lung){a.push(['New air fraction after air is pushed out',[`Air = ${fx(r.f1*100,1)}% (was ${fx(r.f0*100,1)}%)`,`K = ${fx(r.B.K,4)}, c = ${fx(r.B.c,4)}`]]);
    a.push(['Put the air back',[`Eps = ${fx(r.B.K,4)}(${fx(r.em,2)}) + ${fx(r.B.c,4)} = ${fx(r.e,2)}`,`Conductivity = ${fx(r.B.K,4)}(${fx(r.sm,3)}) = ${fx(r.s,3)} S/m`]]);}
-  a.push(['Change from normal',[`Eps: ${chg(r.e,o.eps)}`,`Conductivity: ${chg(r.s,o.sig)}`]]);
+  a.push(['Change from normal for this person',[`Eps: ${chg(r.e,o.eps)}`,`Conductivity: ${chg(r.s,o.sig)}`]]);
   $('steps').innerHTML=a.map(([h,l])=>`<li><b>${esc(h)}</b>${l.map(t=>`<span>${esc(t)}</span>`).join('')}</li>`).join('');
   $('wp').textContent=o.pct;
 }
+const WF={wH:['city','rh'],wT:['airT'],wA:['age'],wS:['sex'],wI:['height'],wF:['add','addE','addS','pct','slider']};
+function rowsOf(o,r){ // running value as each part is added
+  const own=o.lung&&$('preset').value==='ownlung',L=[];let e=o.eps0,s=o.sig0,sub='';
+  if(o.lung&&!own){ // the same lung with other shares of air
+    const A=kc(o.air/100),eh=(o.eps-A.c)/A.K,sh=o.sig/A.K,at=a=>{const B=kc(a/100);return [B.K*eh+B.c,B.K*sh]},w={Age:false,Sex:false,Height:false},g=()=>at(lungAir({...o,sw:w}));
+    if(o.use)[e,s]=g();const E0=e,S0=s;
+    for(const [k,n] of [['A','Age'],['S','Sex'],['I','Height']]){if(o.sw[n]){w[n]=true;const v=g();L.push([k,v[0],v[1]])}else L.push([k])}
+    e=E0;s=S0;sub=o.use?'average adult, age 50, 170 cm':fx(o.air,1)+'% air';
+  }else if(o.kind==='skin'){
+    const F=Object.fromEntries((o.adj?o.adj.L:[]).map(l=>[l[0],l]));let a=e,b=s;
+    for(const [k,n] of [['H','Humidity'],['T','Temperature'],['A','Age'],['S','Sex']])if(o.sw[n]&&F[n]){a*=F[n][1];b*=F[n][2];L.push([k,a,b])}else L.push([k]);
+    sub='average adult, age 50, 25 °C, 44% humidity';
+  }
+  L.push(o.fluid?['F',r.e,r.s]:['F']);
+  const E0=e,S0=s,show=L.map(l=>l[0]);['H','T','A','S','I','F'].forEach(k=>{$('xr'+k).hidden=!show.includes(k)});
+  $('v0N').innerHTML='Basic value'+(sub&&!$('preset').value.startsWith('own')?`<small>${sub}</small>`:'');$('v0E').textContent=fx(E0,2);$('v0S').textContent=fx(S0,3);
+  $('xnH').textContent=o.rh?fx(o.rh,0)+'%':'';$('xnT').textContent=o.airT?o.airT+' °C':'';$('xnA').textContent=$('age').value;$('xnS').textContent=o.sex==='M'?'male':'female';$('xnI').textContent=$('height').value+' cm';$('xName').textContent='Added '+({edema:'edema fluid',blood:'blood',csf:'cerebrospinal fluid',fat:'fat',bile:'bile'}[$('add').value]||'material');$('xnF').textContent=$('pct').value+'%';
+  if(o.kind==='skin'){$('xnH').textContent=$('rh').value+'%';$('xnT').textContent=$('airT').value+' °C'}
+  for(const [k,a,b] of L){const on=a!==undefined;$('xe'+k).innerHTML=on?`${fx(a,2)}<small>${chg(a,e)}</small>`:'Off';$('xs'+k).innerHTML=on?`${fx(b,3)}<small>${chg(b,s)}</small>`:'';if(on){e=a;s=b}}
+  $('tE').textContent=fx(r.e,2);$('tS').textContent=fx(r.s,3);$('dE').textContent=chg(r.e,E0);$('dS').textContent=chg(r.s,S0);
+  $('was').textContent=`With everything off: Eps ${fx(E0,2)}, ${fx(S0,3)} S/m`;
+}
+function switches(){document.querySelectorAll('[data-w]').forEach(c=>c.checked=onn(c.dataset.w));for(const w in WF)WF[w].forEach(i=>$(i).disabled=!onn(w))}
+function flip(set){for(const k in set)$(k).value=set[k]?'yes':'no';setAir(true);keep();draw()}
+document.querySelectorAll('[data-w]').forEach(c=>c.addEventListener('change',()=>flip({[c.dataset.w]:c.checked})));
+$('allOn').onclick=()=>flip({wH:1,wT:1,wA:1,wS:1,wI:1,wF:1});$('allOff').onclick=()=>flip({wH:0,wT:0,wA:0,wS:0,wI:0,wF:0});
 function draw(){
+  switches();
   $('airbox').hidden=S.t!=='lung';$('copyM').hidden=$('mat').hidden=S.t==='lung'&&false;
-  const lung=S.t==='lung',skin=!lung&&/skin/.test($('preset').value),yes=$('on').value==='yes';
+  const lung=S.t==='lung',skin=!lung&&/skin/.test($('preset').value),yes=anyOn(lung);
   $('who').hidden=!lung&&!skin;$('hbox').hidden=!lung;document.querySelectorAll('.sk').forEach(e=>e.hidden=!skin);$('air').readOnly=lung&&yes;
-  $('whoNote').textContent=lung?'Age, sex and height set the air in the lung. Air temperature and humidity are left out because deep lung stays near 37 °C.':skin?'The normal values above are for an average adult aged 50 in 25 °C air at 44% humidity. If you measured them on this person, choose No.':'Values are for an average adult. Age, sex, temperature and humidity change only skin and lung here, because there is no sourced formula for this body part yet.';
+  $('whoNote').textContent=lung?'Age, sex and height set the air in the lung. Air temperature and humidity are left out because deep lung stays near 37 °C.':skin?'The normal values above are for an average adult aged 50 in 25 °C air at 44% humidity. If you measured them on this person, switch the person and climate parts off.':'Values are for an average adult. Age, sex, temperature and humidity change only skin and lung here, because there is no sourced formula for this body part yet.';
   const {o,bad}=read();$('msg').textContent=bad.length?bad[0]+'. Results show the last valid values.':'';
   if(bad.length)return;cur=o;
   const r=calc(o,o.pct);
-  $('oE').textContent=fx(r.e,2);$('oS').textContent=fx(r.s,3);$('dE').textContent=chg(r.e,o.eps);$('dS').textContent=chg(r.s,o.sig);
+  $('oE').textContent=fx(r.e,2);$('oS').textContent=fx(r.s,3);rowsOf(o,r);
   picture(o,r);steps(o,r);
-  $('compare').hidden=!o.use;$('cityBox').hidden=o.lung;
+  $('cityBox').hidden=o.lung||!o.sw.Humidity;$('ageBox').hidden=!o.sw.Age;$('compare').hidden=!o.use||!o.sw.Sex||($('cityBox').hidden&&$('ageBox').hidden);
   if(o.use){
     const row=(k,l,ch,me)=>{const a=other(o,{...ch,sex:'M'}),b=other(o,{...ch,sex:'F'});return `<tr${me?' class="me"':''}><td>${l}</td>${k}<td>${fx(a.e,2)}</td><td>${fx(a.s,3)}</td><td>${fx(b.e,2)}</td><td>${fx(b.s,3)}</td></tr>`};
     const near=[...Array(11)].map((_,i)=>25+5*i).reduce((a,b)=>Math.abs(b-o.age)<Math.abs(a-o.age)?b:a);
@@ -485,10 +528,7 @@ function draw(){
     if(!o.lung)$('cityRows').innerHTML=Object.entries(CITY).map(([c,h])=>row(`<td>${h}</td>`,c,{rh:h},c===$('city').value)).join('');
     $('cp').textContent=o.pct;
   }
-  const pc=k=>(k>=1?'+':'−')+Math.abs((k-1)*100).toFixed(1)+'%';
-  $('fac').innerHTML=!o.use?'':o.lung?`<div class="h"><span>Air in this person's lung</span><span></span><span>${fx(o.air,1)}%</span></div>`:
-    '<div class="h"><span>Effect on normal skin</span><span>Eps</span><span>S/m</span></div>'+o.adj.L.map(l=>`<div><span>${l[0]}</span><span>${pc(l[1])}</span><span>${pc(l[2])}</span></div>`).join('')+`<div class="h"><span>Normal for this person</span><span>${fx(o.eps,2)}</span><span>${fx(o.sig,3)}</span></div>`;
-  if(o.use&&!o.lung&&o.adj.T.pa>4.8)$('msg').textContent='This heat and humidity is beyond the skin temperature formula, so its effect is capped.';
+  if(o.use&&!o.lung&&o.sw.Temperature&&o.adj.T.pa>4.8)$('msg').textContent='This heat and humidity is beyond the skin temperature formula, so its effect is capped.';
   const c=[0,o.mild,o.severe].map(p=>calc(o,p)),mE=Math.max(...c.map(v=>v.e)),mS=Math.max(...c.map(v=>v.s))||1;
   c.forEach((v,i)=>{$('c'+i).innerHTML=`<div class="v">${fx(v.e,2)}</div>Eps ${i?chg(v.e,o.eps):''}<div class="bar"><i style="width:${v.e/mE*100}%"></i></div><div class="v">${fx(v.s,3)}</div>S/m ${i?chg(v.s,o.sig):''}<div class="bar"><i style="width:${v.s/mS*100}%"></i></div>`});
   $('rows').innerHTML=list(o).map(p=>{const v=calc(o,p);return `<tr><td>${p}%</td><td>${fx(v.e,2)}</td><td>${fx(v.s,3)}</td><td>${chg(v.e,o.eps)}</td><td>${chg(v.s,o.sig)}</td></tr>`}).join('');
@@ -567,10 +607,10 @@ function fill(){ // load built-in normal values for the chosen tissue, frequency
   const v=normal(p,g,a);$('eps').value=isFinite(v.e)?+v.e.toFixed(5):'';$('sig').value=isFinite(v.s)?+v.s.toFixed(5):'';
   if(S.t==='solid'){const I=INFO[p];$('mname').value=I.n.replace(/\s*\(.*\)/,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,24);$('rho').value=I.d??'';$('heat').value=I.h??''}
 }
-function setAir(){ // age, sex and height give the air share of a lung
-  if(S.t!=='lung'||$('on').value!=='yes')return;
-  const p={sex:$('sex').value,age:Number($('age').value),height:Number($('height').value)};
-  if(p.age>=18&&p.age<=90&&p.height>=140&&p.height<=210){$('air').value=+airPct(p).air.toFixed(4);fill()}
+function setAir(ref){ // age, sex and height give the air share of a lung
+  if(S.t!=='lung'||!(anyOn(true)||ref))return;
+  const p={sw:sws(),sex:$('sex').value,age:Number($('age').value),height:Number($('height').value)};
+  if((!p.sw.Age||p.age>=18&&p.age<=90)&&(!p.sw.Height||p.height>=140&&p.height<=210)){$('air').value=+lungAir(p).toFixed(4);fill()}
 }
 function fillAdd(){
   const p=$('add').value,g=Number($('ghz').value);if(p==='own'||!(g>=.1&&g<=20))return;
@@ -585,8 +625,8 @@ async function copy(btn,text){
   catch(e){const t=$('out');t.hidden=false;t.value=text;t.focus();t.select();b.textContent='Select and copy below'}
   setTimeout(()=>b.textContent=old,1800);
 }
-ids.forEach(i=>$(i).addEventListener('input',()=>{if(i==='preset'){const t=$(i).value;if(/lung$/.test(t)!==(S.t==='lung')){const g=$('ghz').value;$('preset').value=S[S.t].preset;keep();const old=S[S.t];S.t=/lung$/.test(t)?'lung':'solid';['on','sex','age'].forEach(k=>S[S.t][k]=old[k]);S[S.t].ghz=g;S[S.t].preset=t;show();fillAdd()}fill()}if(i==='eps'||i==='sig')$('preset').value=/skin/.test($('preset').value)?'ownskin':S.t==='lung'?'ownlung':'own';
-  if(i==='city'&&$(i).value!=='own')$('rh').value=CITY[$(i).value];if(i==='rh')$('city').value='own';if(['age','sex','height','on'].includes(i))setAir();if(i==='addE'||i==='addS')$('add').value='own';if(i==='ghz'||i==='add')fillAdd();if(i==='ghz'||i==='air')fill();if(i==='pct')$('slider').value=$('pct').value;keep();draw()}));
+ids.forEach(i=>$(i).addEventListener('input',()=>{if(i==='preset'){const t=$(i).value;if(/lung$/.test(t)!==(S.t==='lung')){const g=$('ghz').value;$('preset').value=S[S.t].preset;keep();const old=S[S.t];S.t=/lung$/.test(t)?'lung':'solid';['sex','age','wH','wT','wA','wS','wI','wF'].forEach(k=>S[S.t][k]=old[k]);S[S.t].ghz=g;S[S.t].preset=t;show();fillAdd()}fill()}if(i==='eps'||i==='sig')$('preset').value=/skin/.test($('preset').value)?'ownskin':S.t==='lung'?'ownlung':'own';
+  if(i==='city'&&$(i).value!=='own')$('rh').value=CITY[$(i).value];if(i==='rh')$('city').value='own';if(['age','sex','height'].includes(i))setAir();if(i==='addE'||i==='addS')$('add').value='own';if(i==='ghz'||i==='add')fillAdd();if(i==='ghz'||i==='air')fill();if(i==='pct')$('slider').value=$('pct').value;keep();draw()}));
 $('slider').addEventListener('input',()=>{$('pct').value=$('slider').value;keep();draw()});
 $('copyT').addEventListener('click',()=>cur&&copy('copyT','Added_percent\tEps\tConductivity_S_per_m\n'+list(cur).map(p=>{const v=calc(cur,p);return [p,fx(v.e,6),fx(v.s,6)].join('\t')}).join('\n')));
 $('copyM').addEventListener('click',()=>{if(!cur)return;
@@ -595,6 +635,7 @@ $('copyM').addEventListener('click',()=>{if(!cur)return;
   copy('copyM','// Material name                         Num     Eps      Mue     Kappa      Rho        K       Red   Green   Blue\n'+list(cur).map((p,i)=>{const v=calc(cur,p),x=p/100;return (n+'_Add'+String(p).replace('.','p')).padEnd(38)+String(i+1).padStart(5)+fx(v.e,6).padStart(13)+'   1.0'+fx(v.s,6).padStart(11)+fx((1-x)*d+x*d2,0).padStart(8)+fx((1-x)*h+x*h2,2).padStart(10)+'     255    224    189'}).join('\n'))});
 function start(d){
   let s=d&&d.t?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  for(const t of ['solid','lung'])if(s&&s[t]&&s[t].on==='no'&&!s[t].wH)['wH','wT','wA','wS','wI'].forEach(k=>s[t][k]='no');
   if(s&&(s.t==='solid'||s.t==='lung'))S={t:s.t,solid:{...DEF.solid,...s.solid},lung:{...DEF.lung,...s.lung}};
   show();boot(d);
 }
@@ -666,7 +707,7 @@ $('pgP').onclick=()=>{pg--;grid()};$('pgX').onclick=()=>{pg++;grid()};
 $('rAdd').onclick=()=>set([{id:String(data.length+1),tissue:'skin',added_material:'edema',added_pct:'10'}],'Row added.',true);
 $('rCur').onclick=()=>{if(!cur)return;const o=cur,p=$('preset').value,m=$('add').value,q={id:String(data.length+1),tissue:o.lung?'lung':p==='ownskin'?'skin':p==='own'?'other':p,frequency_ghz:o.ghz,added_material:m==='own'?'other':m,added_pct:o.pct,use_factors:o.use?'yes':'no'};
   if(p.startsWith('own')){q.normal_eps=o.eps0;q.normal_conductivity=o.sig0}if(m==='own'){q.added_eps=o.addE;q.added_conductivity=o.addS}
-  if(o.lung)q.air_pct=o.air;if(o.use){q.sex=o.sex;q.age=o.age;if(o.lung)q.height_cm=o.height;else{q.air_temp_c=o.airT;q.humidity_pct=o.rh;if($('city').value!=='own')q.city=$('city').value}}
+  if(o.lung)q.air_pct=o.air;const w=o.sw;if(o.use&&!o.lung&&!(w.Humidity&&w.Temperature&&w.Age&&w.Sex)){q.normal_eps=o.eps;q.normal_conductivity=o.sig;q.use_factors='no'}else if(o.use&&o.lung&&!(w.Age&&w.Sex&&w.Height))q.use_factors='no';else if(o.use){q.sex=o.sex;q.age=o.age;if(o.lung)q.height_cm=o.height;else{q.air_temp_c=o.airT;q.humidity_pct=o.rh;if($('city').value!=='own')q.city=$('city').value}}
   for(const k in q)q[k]=String(q[k]);set([q],'Calculator inputs added as the last row.',true)};
 $('rErr').onclick=()=>{const s=pg*PER+PER;let n=res.findIndex((x,i)=>x.err&&i>=s);if(n<0)n=res.findIndex(x=>x.err);if(n<0){say('No rows have a problem.');$('rErr').textContent='No problems found';setTimeout(()=>$('rErr').textContent='Show next problem',1800);return}pg=Math.floor(n/PER);grid()};
 $('rClr').onclick=()=>set([],'All rows cleared. Undo brings them back.');
@@ -712,7 +753,7 @@ function eCalc(p){ // value for a person with only the ticked factors considered
   const fl=normal('edema',p.ghz,0),add=(e,s,lung,air)=>calc({lung,air,eps:e,sig:s,addE:fl.e,addS:fl.s},p.pct);
   if(p.t==='lung'){ // only the share of air changes
     const q=(a,x)=>{const m=airPct({sex:'M',age:a,height:p.height}).air,f=airPct({sex:'F',age:a,height:p.height}).air;return x==='M'?m:x==='F'?f:(m+f)/2},air=q(p.use.Age?p.age:50,p.use.Sex?p.sex:''),v=normal('lung',p.ghz,air),r=add(v.e,v.s,true,air);return {e:r.e,s:r.s,air}}
-  const b=normal('skin',p.ghz,0),A=skinAdj(b.e,b.s,p),L=A.L.filter(l=>p.use[l[0]]),r=add(L.reduce((a,l)=>a*l[1],b.e),L.reduce((a,l)=>a*l[2],b.s),false,0);return {e:r.e,s:r.s,A};
+  const b=normal('skin',p.ghz,0),A=skinAdj(b.e,b.s,{...p,sw:p.use}),L=A.L.filter(l=>p.use[l[0]]),r=add(L.reduce((a,l)=>a*l[1],b.e),L.reduce((a,l)=>a*l[2],b.s),false,0);return {e:r.e,s:r.s,A};
 }
 const NONE={Humidity:false,Temperature:false,Age:false,Sex:false};
 function eChart(id,k,x0,x1,p,j,base){const el=$(id),W=el.clientWidth||280,H=190,L=42,R=26,T=12,B=26,ln=x=>[...Array(25)].map((_,i)=>{const v=x0+(x1-x0)*i/24;return [v,eCalc({...p,[k]:v,sex:x})[j]]}),m=ln('M'),f=ln('F'),now=eCalc(p)[j],ys=[...m,...f].map(a=>a[1]).concat(now,base);
