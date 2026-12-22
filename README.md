@@ -10,7 +10,8 @@ It covers brain regions such as the frontal lobes, hippocampus and thalamus, ner
 
 - **Calculator:** normal, mild, severe and custom cases, a table over a range of amounts, charts and the working.
 - **All body parts:** one searchable table at your frequency, with a CSV download.
-- **Head model file:** all 58 head and brain materials as a simulation material file, at one frequency or many in a ZIP, normal or with a chosen region changed.
+- **Simulation material files:** a head model (58 materials, 0.1 to 20 GHz) or a whole body with lungs (132 materials, 1 MHz to 6 GHz), at one frequency or many in a ZIP, normal or with a chosen region changed.
+- **Basics and data:** what the numbers mean, the Cole-Cole equation worked out pole by pole, and the original data beside the model.
 - **Person and climate:** age, sex, air temperature and city humidity for skin; age, sex and height for lung.
 - **Bulk data:** CSV upload, paste or combination builder (up to 20,000 rows), statistics, charts and downloads.
 
@@ -24,6 +25,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 - Normal tissue values: Gabriel four-pole Cole-Cole parameters ([table](https://webnir.eu/04-Dosimetry/04-Gabriel.php?lang=gb)), kept in `data/tissues.csv`.
 - Head model: 58 materials from the Department of Electrical Engineering, Imam Khomeini International University (IKIU), Qazvin, Iran (2008), given at 0.5 to 4.5 GHz. The Cole-Cole model reproduces those files to within 0.002%, except one row at 4.5 GHz (Fat/Frontal portion eyes) that appears to hold grey matter values by mistake. The parotid and lacrimal glands use the given values, interpolated, and stop at 0.5 and 4.5 GHz.
+- Whole body: 132 materials from a CST voxel body material file (version 2009) given at 5.8 GHz. All rows are reproduced at 5.8 GHz. Lung, eye lens and retina follow Gabriel's curves scaled to pass through the file's values, which is an assumption. Materials 200 to 220 (pregnancy and fetus) keep the file's values at every frequency. Below about 100 MHz, treat values with more caution.
 - Added material: mixed in proportion to volume.
 - Lung: air is included with Maxwell's mixture formula, and resting air volume comes from the ECSC reference equation.
 - Density and heat conductivity: mostly from [this published table](https://pmc.ncbi.nlm.nih.gov/articles/PMC4040525/table/T1). Body parts without a value are left blank.
@@ -32,3 +34,10 @@ Open `index.html` in a browser. There is nothing to install or build.
 ## Limits
 
 These are model estimates for research, not measurements or a diagnosis. The mild and severe percentages, and the size of the age, temperature and humidity effects on skin, are assumptions. Other body parts use average adult values. Several body parts share one set of values in the source table, and it has no tumour values. Edema fluid uses vitreous humour values as a stand-in.
+
+## Data files
+
+- `data/tissues.csv`: Cole-Cole parameters.
+- `data/primary_head_0.5_to_4.5GHz.csv`: original head and brain values.
+- `data/body_model.csv`: original 5.8 GHz body values and the model used for each row.
+- `data/head_model.csv`, `data/gland_tables.json`: head model settings.
