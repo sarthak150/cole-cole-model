@@ -42,3 +42,12 @@ These are model estimates for research, not measurements or a diagnosis. The mil
 - `data/body_model.csv`: original 5.8 GHz body values and the model used for each row.
 - `downloads/`: ready material files for the whole body and the head.
 - `data/head_model.csv`, `data/gland_tables.json`: head model settings.
+
+## Location and age tab
+
+Shows permittivity and conductivity with location, temperature, humidity, age and sex ignored, and with them considered. Each factor can be switched on or off.
+
+- Skin responds to all of them. Lung responds to age, sex and height, through the air it holds. No sourced formula was found for other tissues.
+- If ignored: average of male and female, age 50, 25 °C, 44% humidity.
+- The sizes of the humidity, temperature and age effects are assumptions.
+- `data/city_climate.csv` holds 27 places: average daytime highs and yearly humidity for 1961 to 1990, from currentresults.com. Coordinates are approximate.
