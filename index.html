@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cole-Cole tissue calculator</title>
+<meta name="claude:search" content="A calculator for the permittivity and conductivity of changed tissue at radio frequencies. Pick any of 55 body parts (brain, skull, bone, lung, heart, liver, kidney, eye, skin and more) or enter normal values, choose what is added (edema fluid, blood, CSF, fat or your own) and how much, set age, sex, air temperature and an Indian city for humidity, and get mild, severe and custom results, a table over a range, two charts and the working. An analytics view takes many rows by CSV upload, paste or a combination builder, shows statistics and charts, and downloads the results. Skin-pink page with a drawing of cells. Also a dielectric property or Cole-Cole mixing tool.">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c100e);--band:light-dark(#f6c6b1,#4a251d);--ink:light-dark(#2b1310,#fbe9e2);--mute:light-dark(#6d4a42,#d3ada1);--line:light-dark(#e3c4b8,#5d3a31);--field:light-dark(#ffffff,#2a1713);--fluid:light-dark(#0f5ea8,#7cc0ff);--cell:light-dark(#d9775a,#c9674c);--on:light-dark(#ffffff,#10233a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Albert Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;margin:0 0 8px}h2{font-size:26px;line-height:1.15;font-weight:800;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}.mute{color:var(--mute)}
+input,button{font:inherit;color:inherit}
+input[type=number],input[type=text]{width:100%;height:44px;font-size:16px;padding:0 12px;border:1px solid var(--mute);border-radius:8px;background:var(--field)}
+label{display:block;font-weight:600;font-size:15px}label input{margin-top:4px;font-weight:400}
+button{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--fluid);color:var(--on);font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--fluid);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{background:var(--ink)}nav .in{display:flex;gap:4px;padding:0 max(5vw,16px);max-width:none}
+nav .in{overflow-x:auto}nav a{flex:none;color:var(--bg);text-decoration:none;font-weight:600;min-height:48px;display:flex;align-items:center;padding:0 16px;border-bottom:4px solid transparent}nav a[aria-current=page]{border-color:var(--band)}nav a:focus-visible{outline-color:var(--band);outline-offset:-4px}
+</style>
+<nav aria-label="Views"><div class="in"><a href="#calculator" id="navC">Calculator</a><a href="#body" id="navB">All body parts</a><a href="#analytics" id="navA">Bulk data</a></div></nav>
+<main id="viewC">
+<style>
+.top{background:var(--band)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--mute);border-radius:8px;overflow:hidden;margin:0 0 16px;padding:0}
+.seg legend{position:absolute;clip-path:inset(50%)}
+.seg label{position:relative;display:grid;place-items:center;min-height:44px;padding:6px 8px;text-align:center;background:var(--field);cursor:pointer}
+.seg input{position:absolute;opacity:0;margin:0}.seg label:has(:checked){background:var(--ink);color:var(--bg)}.seg label:has(:focus-visible){outline:3px solid var(--fluid);outline-offset:-3px}
+.two label:has(+[hidden]){grid-column:1/-1}.two{align-items:end;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pre{margin-bottom:14px}select{display:block;width:100%;height:44px;margin-top:4px;padding:0 10px;font:inherit;font-size:16px;font-weight:400;color:inherit;border:1px solid var(--mute);border-radius:8px;background:var(--field)}
+.sm{font-size:19px;margin:20px 0 10px}#whoNote{font-size:15px;margin:10px 0 0}
+.slide{margin-top:18px}.slide .row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:14px;align-items:center}
+input[type=range]{width:100%;height:44px;accent-color:var(--fluid)}
+#tissue{display:block;width:100%;height:auto;border-radius:10px}
+#fac{margin-top:14px}#fac div{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px;padding:6px 0;border-bottom:1px solid var(--mute);font-size:15px}#fac div>:not(:first-child){text-align:right}#fac .h{font-weight:600}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.big b{display:block;font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;color:var(--fluid)}
+#msg{min-height:24px;margin:12px 0 0;font-weight:600}
+@media(min-width:641px){.work>div:last-child{position:sticky;top:16px;align-self:start}}
+@media(max-width:640px){.work{grid-template-columns:minmax(0,1fr)}#tissue{aspect-ratio:480/230}}
+</style>
+<header class="band top"><div class="in">
+<h1>Cole-Cole tissue calculator</h1>
+<p>Based on the Cole-Cole model. Pick any body part, from brain and bone to lung, heart and liver. See its permittivity and conductivity, and how they change when fluid, blood or fat is added.</p>
+<div class="work">
+<div>
+<label class="pre">Body part<select id="preset"><optgroup label="Brain and nerves"><option value="grey">Brain grey matter</option><option value="white">Brain white matter</option><option value="cerebellum">Cerebellum</option><option value="dura">Dura (brain covering)</option><option value="csf">Cerebrospinal fluid</option><option value="spinal">Spinal cord</option><option value="nerve">Nerve</option></optgroup><optgroup label="Bones and joints"><option value="cortical">Bone, cortical (hard, skull)</option><option value="cancellous">Bone, cancellous (spongy)</option><option value="marrow">Bone marrow</option><option value="cartilage">Cartilage</option><option value="tendon">Tendon</option><option value="tooth">Tooth</option></optgroup><optgroup label="Chest and blood"><option value="heart">Heart</option><option value="deflated">Lung tissue, no air</option><option value="lung">Lung with air</option><option value="trachea">Trachea (windpipe)</option><option value="aorta">Aorta</option><option value="vessel">Blood vessel</option><option value="blood">Blood</option><option value="breastfat">Breast fat</option></optgroup><optgroup label="Skin, fat and muscle"><option value="skin">Skin, dry</option><option value="wet">Skin, wet</option><option value="fat">Fat</option><option value="muscle">Muscle</option><option value="nail">Nail</option><option value="mucous">Mucous membrane</option></optgroup><optgroup label="Eyes and mouth"><option value="cornea">Cornea</option><option value="lens">Eye lens</option><option value="retina">Retina</option><option value="sclera">Sclera (white of the eye)</option><option value="vitreous">Vitreous humour (eye fluid)</option><option value="tongue">Tongue</option></optgroup><optgroup label="Stomach and digestion"><option value="oesophagus">Oesophagus (food pipe)</option><option value="stomach">Stomach</option><option value="duodenum">Duodenum</option><option value="smallint">Small intestine</option><option value="colon">Colon</option><option value="liver">Liver</option><option value="gallbladder">Gall bladder</option><option value="bile">Bile</option><option value="pancreas">Pancreas</option></optgroup><optgroup label="Kidneys, bladder and reproductive"><option value="kidney">Kidney</option><option value="bladder">Bladder</option><option value="prostate">Prostate</option><option value="testis">Testis</option><option value="uterus">Uterus</option><option value="cervix">Cervix</option><option value="ovary">Ovary</option></optgroup><optgroup label="Glands and fluids"><option value="spleen">Spleen</option><option value="thyroid">Thyroid</option><option value="thymus">Thymus</option><option value="gland">Gland (general)</option><option value="lymph">Lymph</option><option value="bodyfluid">Body fluid</option></optgroup><optgroup label="My own values"><option value="own">Other tissue</option><option value="ownskin">Skin</option><option value="ownlung">Lung with air</option></optgroup></select></label>
+<div class="two">
+<label>Normal Eps (εr)<input type="number" id="eps" step="any" min="1" inputmode="decimal"></label>
+<label>Normal conductivity (S/m)<input type="number" id="sig" step="any" min="0" inputmode="decimal"></label>
+<label>Frequency (GHz)<input type="number" id="ghz" step="any" min="0.1" max="20" inputmode="decimal"></label>
+<label id="airbox">Air in normal lung (%)<input type="number" id="air" step="any" min="0" max="90" inputmode="decimal"></label>
+</div>
+<div id="who"><h2 class="sm">Person and climate</h2>
+<div class="two">
+<label>Use these factors<select id="on"><option value="yes">Yes</option><option value="no">No</option></select></label>
+<label>Sex<select id="sex"><option value="M">Male</option><option value="F">Female</option></select></label>
+<label>Age (years)<input type="number" id="age" min="18" max="90" step="1" inputmode="numeric"></label>
+<label id="hbox">Height (cm)<input type="number" id="height" min="140" max="210" step="any" inputmode="decimal"></label>
+<label class="sk">Air temperature (°C)<input type="number" id="airT" min="20" max="50" step="any" inputmode="decimal"></label>
+<label class="sk">City<select id="city"></select></label>
+<label class="sk">Humidity (%)<input type="number" id="rh" min="5" max="100" step="any" inputmode="decimal"></label>
+</div></div>
+<p id="whoNote" class="mute"></p>
+<h2 class="sm">What is added</h2>
+<label class="pre">Added material<select id="add"><option value="edema">Edema fluid</option><option value="blood">Blood (bleeding)</option><option value="csf">Cerebrospinal fluid</option><option value="fat">Fat</option><option value="bile">Bile</option><option value="own">My own values</option></select></label>
+<div class="two"><label>Added Eps (εr)<input type="number" id="addE" step="any" min="1" inputmode="decimal"></label><label>Added conductivity (S/m)<input type="number" id="addS" step="any" min="0" inputmode="decimal"></label></div>
+<div class="slide"><label for="pct">Added amount (% of final tissue)</label>
+<div class="row"><input type="range" id="slider" min="0" max="60" step="1" aria-label="Added amount slider"><input type="number" id="pct" min="0" max="60" step="any" inputmode="decimal"></div></div>
+<p id="msg" role="status"></p>
+</div>
+<div>
+<svg id="tissue" viewBox="0 0 480 416" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tissue cells with the added material between them, drawn to the chosen percentage"></svg>
+<div class="big num"><div><b id="oE"></b>Eps (εr) <span id="dE" class="mute"></span></div><div><b id="oS"></b>Conductivity (S/m) <span id="dS" class="mute"></span></div></div><div id="fac" class="num"></div>
+</div></div></div></header>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:18px}
+.three .nm{height:36px;font-size:19px;font-weight:800;padding:0;margin:-6px 0 0;border-color:transparent;border-bottom-color:var(--mute);border-radius:0;background:none}.three h3{font-size:19px;height:30px;margin:0;line-height:30px}.three .f{height:44px;margin-top:8px;display:flex;align-items:center;gap:8px;margin-bottom:12px}.three .f input{width:84px;margin:0}
+.three .v{font-size:32px;font-weight:800;line-height:1.1}.bar{height:12px;background:var(--band);margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--fluid)}
+@media(max-width:560px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="in">
+<h2>Normal and two cases</h2>
+<p class="mute">Rename the cases and set their percentages. The starting percentages are assumptions, so use measured values if you have them.</p>
+<div class="three num">
+<div><h3>Normal</h3><div class="f">Nothing added</div><div id="c0"></div></div>
+<div><input class="nm" type="text" id="mildN" maxlength="24" aria-label="Case name"><label class="f"><input type="number" id="mild" min="0" max="60" step="any" inputmode="decimal">% added</label><div id="c1"></div></div>
+<div><input class="nm" type="text" id="severeN" maxlength="24" aria-label="Case name"><label class="f"><input type="number" id="severe" min="0" max="60" step="any" inputmode="decimal">% added</label><div id="c2"></div></div>
+</div></div></section>
+
+<style>
+.range{background:light-dark(#fdeee7,#2a1713)}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,140px));gap:14px;margin:14px 0 20px}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}th{font-size:14px;vertical-align:bottom}th:first-child,td:first-child{text-align:left}
+.tall{max-height:560px;overflow:auto}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+figure{margin:0 0 18px}figcaption{font-weight:600;margin-bottom:4px}figure svg{display:block;width:100%;height:210px}
+details{margin-top:16px}summary{cursor:pointer;padding:10px 0;font-weight:600}
+#out{width:100%;height:130px;margin-top:12px;font:13px/1.5 ui-monospace,monospace;background:var(--field);color:inherit;border:1px solid var(--mute);border-radius:8px;padding:10px;white-space:pre}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){table{font-size:14px}th,td{padding:8px 3px}th{font-size:13px}}
+</style>
+<section class="band range"><div class="in">
+<h2>Values over a range</h2>
+<div class="ctl"><label>From (%)<input type="number" id="from" min="0" max="60" step="any" inputmode="decimal"></label><label>To (%)<input type="number" id="to" min="0" max="60" step="any" inputmode="decimal"></label><label>Step (%)<input type="number" id="step" min="0.1" step="any" inputmode="decimal"></label></div>
+<div class="split">
+<div><div class="tall"><table class="num"><thead><tr><th>Added</th><th>Eps</th><th>S/m</th><th>Eps change</th><th>S/m change</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="btns"><button id="saveT" type="button">Download table</button><button id="copyT" type="button">Copy table</button><button id="copyM" type="button">Copy material lines</button></div>
+<textarea id="out" readonly hidden aria-label="Text to copy"></textarea>
+<details id="mat"><summary>Material line settings</summary><div class="two"><label>Name<input type="text" id="mname" maxlength="24"></label><label>Density (kg/m³)<input type="number" id="rho" step="any" min="1"></label><label>Heat conductivity (W/mK)<input type="number" id="heat" step="any" min="0"></label><label>Added material density<input type="number" id="rho2" step="any" min="1"></label><label>Added heat conductivity<input type="number" id="heat2" step="any" min="0"></label></div></details></div>
+<div><figure><figcaption>Eps against amount added (%)</figcaption><svg id="g1" role="img" aria-label="Line chart of permittivity against amount added"></svg></figure><figure><figcaption>Conductivity (S/m) against amount added (%)</figcaption><svg id="g2" role="img" aria-label="Line chart of conductivity against amount added"></svg></figure></div>
+</div></div></section>
+
+<style>
+.scroll{overflow-x:auto}.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,4vw,48px)}.cmp h3{font-size:19px;margin:12px 0 4px}tr.me{background:var(--band);font-weight:600}
+</style>
+<section class="band" id="compare"><div class="in"><h2>Compare people and cities</h2><p class="mute">Values with <span id="cp"></span>% added. The highlighted row is closest to your inputs.</p>
+<div class="cmp"><div id="cityBox"><h3>By city, dry to humid</h3><div class="scroll"><table class="num"><thead><tr><th>City</th><th>RH %</th><th>Male Eps</th><th>Male S/m</th><th>Female Eps</th><th>Female S/m</th></tr></thead><tbody id="cityRows"></tbody></table></div></div>
+<div><h3>By age</h3><table class="num"><thead><tr><th>Age</th><th>Male Eps</th><th>Male S/m</th><th>Female Eps</th><th>Female S/m</th></tr></thead><tbody id="ageRows"></tbody></table></div></div></div></section>
+<style>
+#parts .pick label{flex:1 1 180px}#parts td button{min-height:40px;padding:0 6px;background:none;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}#parts tr.gh td{font-weight:800;font-size:18px;padding-top:22px;text-align:left}#parts thead th{position:sticky;top:0;background:light-dark(#fdeee7,#2a1713)}#parts .tall{max-height:640px}
+@media(max-width:560px){#parts .hs{display:none}}
+</style>
+<section class="band range" id="parts"><div class="in"><h2>Every body part at <span id="ptF"></span> GHz</h2><p class="mute">Normal values, then the same tissue with <span id="ptP"></span>% <span id="ptM"></span> added. Pick a name to open it in the calculator.</p>
+<div class="pick"><label>Find a body part<input type="text" id="ptQ" placeholder="brain, bone, eye" autocomplete="off"></label><label>Area<select id="ptG"></select></label></div>
+<div class="tall"><table class="num"><thead><tr><th>Body part</th><th>Eps</th><th>S/m</th><th>Eps with added</th><th>S/m with added</th><th class="hs">Eps change</th><th class="hs">S/m change</th></tr></thead><tbody id="ptB"></tbody></table></div>
+<div class="btns"><button type="button" id="ptD">Download all body parts (CSV)</button></div></div></section>
+<style>
+#steps{padding:0;margin:16px 0 0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 40px}
+#steps li{border-top:2px solid var(--fluid);padding-top:10px}#steps b{display:block;margin-bottom:4px}#steps span{display:block;overflow-wrap:anywhere}
+.notes{background:var(--band)}.notes ul{margin:0;padding-left:20px;max-width:75ch}.notes a{color:inherit}.notes li{margin-bottom:8px}
+</style>
+<section class="band"><div class="in"><h2>Working for <span id="wp"></span>% added</h2><ol id="steps" class="num"></ol></div></section>
+</main>
+
+<style>
+#viewA .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 20px;margin-top:20px}.kpi b{display:block;white-space:nowrap;font-size:28px;line-height:1.1;font-weight:800;color:var(--fluid)}
+.plots{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:18px}.plots h2{font-size:22px}
+.pick{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}.pick label{flex:1 1 130px}#sc{display:block;width:100%;height:320px}
+.g{display:grid;grid-template-columns:minmax(76px,30%) minmax(0,1fr) 58px;gap:10px;align-items:center;padding:5px 0;font-size:15px}.g i{display:block;height:16px;background:var(--fluid)}.g b{text-align:right}
+@media(max-width:760px){.plots{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="viewA" hidden>
+<section class="band top"><div class="in"><h1>Analytics</h1><p id="aNote"></p>
+<div class="kpi num" id="kpi"></div>
+<div class="btns"><button type="button" id="dRes">Download results (CSV)</button><button type="button" id="dSum">Download summary (CSV)</button><button type="button" id="dMat">Download material file (TXT)</button></div>
+<p id="aMsg" role="status" style="margin:12px 0 0;font-weight:600"></p></div></section>
+<section class="band"><div class="in">
+<div class="pick"><label>Show tissue<select id="aT"></select></label><label>Result<select id="aY"><option value="e">Eps</option><option value="s">Conductivity (S/m)</option></select></label><label>Compare against<select id="aX"><option value="age">Age</option><option value="added_pct">Added amount (%)</option><option value="humidity">Humidity (%)</option><option value="air_temp_c">Air temperature</option><option value="frequency_ghz">Frequency</option></select></label><label>Group by<select id="aG"><option value="added_pct">Added amount</option><option value="sex">Sex</option><option value="city">City</option><option value="band">Age group</option><option value="tissue">Tissue</option><option value="added_material">Added material</option><option value="air_temp_c">Air temperature</option><option value="frequency_ghz">Frequency</option></select></label></div>
+<div class="plots"><div><h2 id="scT"></h2><svg id="sc" role="img" aria-label="Scatter chart of results"></svg><p class="mute" id="scN" style="margin:4px 0 0;font-size:15px"></p></div><div><h2 id="gT"></h2><div id="gb" class="num"></div></div></div>
+</div></section>
+
+<style>
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px);margin-top:18px}.ways h3{font-size:19px;margin:0 0 6px}
+#paste{width:100%;height:120px;font:14px/1.5 ui-monospace,monospace;color:inherit;background:var(--field);border:1px solid var(--mute);border-radius:8px;padding:10px;white-space:pre}
+input[type=file]{width:100%;min-height:44px}.plain{background:none;color:var(--ink);border:1px solid var(--mute)}
+@media(max-width:700px){.ways{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band range"><div class="in"><h2>Bulk data entry</h2><p class="mute">Each row is one case. Leave a cell blank to use the built-in or reference value.</p>
+<div class="ways">
+<div><h3>Upload or paste</h3><p>Download the template, fill it in Excel or Google Sheets, save as CSV, then load it here.</p>
+<div class="btns" style="margin:0 0 14px"><button type="button" id="dTpl">Download template (CSV)</button></div>
+<label>CSV file<input type="file" id="fileIn" accept=".csv,.tsv,.txt,text/csv"></label>
+<label style="margin-top:10px">Or paste rows with their header line<textarea id="paste" spellcheck="false" placeholder="tissue,frequency_ghz,added_material,added_pct"></textarea></label>
+<div class="btns" style="margin-top:10px"><button type="button" id="pRep">Replace data</button><button type="button" class="plain" id="pAdd">Add to data</button></div></div>
+<div><h3>Build all combinations</h3>
+<div class="two"><label>Tissue<select id="bT"><option value="all">All body parts</option><optgroup label="Brain and nerves"><option value="grey">Brain grey matter</option><option value="white">Brain white matter</option><option value="cerebellum">Cerebellum</option><option value="dura">Dura (brain covering)</option><option value="csf">Cerebrospinal fluid</option><option value="spinal">Spinal cord</option><option value="nerve">Nerve</option></optgroup><optgroup label="Bones and joints"><option value="cortical">Bone, cortical (hard, skull)</option><option value="cancellous">Bone, cancellous (spongy)</option><option value="marrow">Bone marrow</option><option value="cartilage">Cartilage</option><option value="tendon">Tendon</option><option value="tooth">Tooth</option></optgroup><optgroup label="Chest and blood"><option value="heart">Heart</option><option value="deflated">Lung tissue, no air</option><option value="lung">Lung with air</option><option value="trachea">Trachea (windpipe)</option><option value="aorta">Aorta</option><option value="vessel">Blood vessel</option><option value="blood">Blood</option><option value="breastfat">Breast fat</option></optgroup><optgroup label="Skin, fat and muscle"><option value="skin" selected>Skin, dry</option><option value="wet">Skin, wet</option><option value="fat">Fat</option><option value="muscle">Muscle</option><option value="nail">Nail</option><option value="mucous">Mucous membrane</option></optgroup><optgroup label="Eyes and mouth"><option value="cornea">Cornea</option><option value="lens">Eye lens</option><option value="retina">Retina</option><option value="sclera">Sclera (white of the eye)</option><option value="vitreous">Vitreous humour (eye fluid)</option><option value="tongue">Tongue</option></optgroup><optgroup label="Stomach and digestion"><option value="oesophagus">Oesophagus (food pipe)</option><option value="stomach">Stomach</option><option value="duodenum">Duodenum</option><option value="smallint">Small intestine</option><option value="colon">Colon</option><option value="liver">Liver</option><option value="gallbladder">Gall bladder</option><option value="bile">Bile</option><option value="pancreas">Pancreas</option></optgroup><optgroup label="Kidneys, bladder and reproductive"><option value="kidney">Kidney</option><option value="bladder">Bladder</option><option value="prostate">Prostate</option><option value="testis">Testis</option><option value="uterus">Uterus</option><option value="cervix">Cervix</option><option value="ovary">Ovary</option></optgroup><optgroup label="Glands and fluids"><option value="spleen">Spleen</option><option value="thyroid">Thyroid</option><option value="thymus">Thymus</option><option value="gland">Gland (general)</option><option value="lymph">Lymph</option><option value="bodyfluid">Body fluid</option></optgroup></select></label><label>Sex<select id="bS"><option value="M,F">Both</option><option value="M">Male</option><option value="F">Female</option></select></label>
+<label>Ages: from<input type="number" id="b1" value="25" min="18" max="90"></label><label>Ages: to<input type="number" id="b2" value="75" min="18" max="90"></label><label>Age step<input type="number" id="b3" value="10" min="1" max="50"></label>
+<label>Heights, lung (cm)<input type="text" id="bH" value="160, 170, 180"></label>
+<label>Cities<select id="bC"><option value="6">6, dry to humid</option><option value="27">All 27</option></select></label><label>Air temperatures (°C)<input type="text" id="bA" value="30"></label>
+<label>Added amounts (%)<input type="text" id="bP" value="0, 10, 30"></label><label>Added material<select id="bM"><option value="edema">Edema fluid</option><option value="blood">Blood</option><option value="csf">Cerebrospinal fluid</option><option value="fat">Fat</option><option value="bile">Bile</option></select></label>
+<label>Frequencies (GHz)<input type="text" id="bF" value="1.5"></label></div>
+<p id="bN" class="mute" style="margin:12px 0 0"></p>
+<div class="btns" style="margin-top:10px"><button type="button" id="bGo">Replace data</button><button type="button" class="plain" id="bAdd">Add to data</button></div></div>
+</div></div></section>
+
+<style>
+#grid{width:max-content;min-width:100%}#grid th{white-space:nowrap}#grid td{padding:4px}#grid td.o{padding:4px 10px;font-weight:600}#grid input{width:104px;height:36px;padding:0 8px;font-size:14px}#grid button{min-height:36px;padding:0 10px}#grid .bad{color:light-dark(#a31515,#ff9d8f);text-align:left;font-weight:600;max-width:240px}
+.pager{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+</style>
+<section class="band"><div class="in"><h2>Data and results</h2><p class="mute">Edit any cell and the results update. Rows with a problem are left out of the analytics.</p>
+<div class="btns" style="margin:0 0 14px"><button type="button" class="plain" id="rAdd">Add row</button><button type="button" class="plain" id="rCur">Add calculator inputs</button><button type="button" class="plain" id="rErr">Show next problem</button><button type="button" class="plain" id="rClr">Clear all</button><button type="button" class="plain" id="rUn" disabled>Undo</button></div>
+<div class="scroll"><table id="grid" class="num"><thead id="gh"></thead><tbody id="gbody"></tbody></table></div>
+<div class="pager"><button type="button" class="plain" id="pgP">Previous</button><span id="pgN"></span><button type="button" class="plain" id="pgX">Next</button></div>
+<div id="fall" hidden><p style="margin-top:16px">Downloads are not available in this view. Copy the text below into a file.</p><textarea id="fallT" readonly aria-label="File contents" style="width:100%;height:160px"></textarea></div>
+</div></section>
+</main>
+
+<footer class="band notes"><div class="in"><h2>What the numbers assume</h2><ul>
+<li>These are model estimates for research, not patient measurements or a diagnosis.</li>
+<li>Built-in normal values for all body parts come from <a href="https://webnir.eu/04-Dosimetry/04-Gabriel.php?lang=gb">Gabriel's tissue table</a> and update with the frequency, from 0.1 to 20 GHz. Lung with air is Gabriel's airless lung plus the air you enter.</li>
+<li>Some body parts share one set of values in that table: stomach, oesophagus and duodenum; pancreas, thyroid, thymus, gland and lymph; hard bone, tooth and nail; prostate and testis; nerve and spinal cord; retina and sclera; aorta and blood vessel; wet skin and mucous membrane; eye fluid and body fluid.</li>
+<li>The table has no tumour values. Enter measured ones as your own values.</li>
+<li>Your own values must be for the frequency entered. They stay as typed when you change the frequency.</li>
+<li>The added % means added material ÷ (tissue + added material). In lung, air is not counted in this percentage.</li>
+<li>Values are mixed in proportion to volume. This is a simple rule, and it is rougher when the two materials are very different, such as muscle and fat.</li>
+<li>In lung, the added material pushes out air equal to 75% of its own volume, and air is included with Maxwell's formula.</li>
+<li>Skin: the male and female difference comes from forearm readings at 300 MHz (33.2 and 29.4). The size of the age, temperature and humidity effects is assumed.</li>
+<li>City humidity is the <a href="https://currentresults.com/Weather/India/humidity-annual.php">1961 to 1990 yearly average</a>, so monsoon and summer days differ. Type your own for a given day.</li>
+<li>Lung: a European reference equation gives resting air from height, age and sex, adjusted for lying down.</li>
+<li>Magnetic permeability stays at 1.0 for every tissue and city.</li>
+<li>In bulk data, a blank person or climate cell uses the reference: average of male and female, age 50, 25 °C and 44% humidity.</li>
+<li>Edema fluid uses Gabriel's vitreous humour values as a stand-in.</li>
+<li>Most densities and heat conductivities for material lines come from <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4040525/table/T1">this published table</a>; skin, wet skin, airless lung and the added materials use the calculator's earlier settings. Where a body part has none, the boxes are blank for you to fill.</li>
+</ul></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), E0=8.8541878128e-12;
+const DEF={t:'solid',
+ solid:{preset:'skin',add:'edema',addE:'68.70581',addS:'1.87153',mildN:'Mild',severeN:'Severe',rho2:'1005',heat2:'0.6',on:'yes',sex:'M',age:'40',height:'170',airT:'30',city:'Mumbai',rh:'75',eps:'39.43334',sig:'1.07166',ghz:'1.5',air:'0',pct:'15',mild:'10',severe:'30',from:'10',to:'20',step:'1',mname:'Skin',rho:'1109',heat:'0.37'},
+ lung:{preset:'lung',add:'edema',addE:'68.70581',addS:'1.87153',mildN:'Mild',severeN:'Severe',rho2:'1005',heat2:'0.6',on:'yes',sex:'M',age:'40',height:'170',airT:'30',city:'Mumbai',rh:'75',eps:'10.97',sig:'0.223',ghz:'1.5',air:'72.5',pct:'15',mild:'24',severe:'43',from:'10',to:'20',step:'1',mname:'Lung',rho:'1050',heat:'0.4'}};
+const ids=Object.keys(DEF.solid), KEY='tissue-calc-2';
+let S=JSON.parse(JSON.stringify(DEF));
+const CITY={Kota:44,Indore:50,Nagpur:53,'New Delhi':54,Ahmedabad:55,Agra:56,Hyderabad:56,Allahabad:59,Pune:59,Ludhiana:63,Amritsar:65,Bengaluru:65,Mukteswar:66,Bhubaneswar:70,Chennai:70,Srinagar:70,Kolkata:71,Visakhapatnam:72,Mumbai:75,Panaji:76,'Pamban Island':76,Guwahati:77,Minicoy:77,Thiruvananthapuram:78,Dibrugarh:79,'Port Blair':79,Cherrapunji:81};
+$('city').innerHTML=Object.keys(CITY).map(c=>`<option>${c}</option>`).join('')+'<option value="own">Type my own</option>';
+
+/* model */
+const PARTS=[["grey","Brain grey matter","Brain and nerves",[4,0.02,[45,7.958,0.1],[400,15.915,0.15],[200000,106.1,0.22],[45000000,5.305,0]],1038,0.57],["white","Brain white matter","Brain and nerves",[4,0.02,[32,7.958,0.1],[100,7.958,0.1],[40000,53.052,0.3],[35000000,7.958,0.02]],1038,0.5],["cerebellum","Cerebellum","Brain and nerves",[4,0.04,[40,7.958,0.1],[700,15.915,0.15],[200000,106.1,0.22],[45000000,5.305,0]],1038,0.57],["dura","Dura (brain covering)","Brain and nerves",[4,0.5,[40,7.958,0.15],[200,7.958,0.1],[10000,159.16,0.2],[1000000,15.915,0]],null,null],["csf","Cerebrospinal fluid","Brain and nerves",[4,2,[65,7.958,0.1],[40,1.592,0],[0,159.16,0],[0,15.915,0]],1007.2,0.62],["spinal","Spinal cord","Brain and nerves",[4,0.006,[26,7.958,0.1],[500,106.1,0.15],[70000,15.915,0.2],[40000000,15.915,0]],null,null],["nerve","Nerve","Brain and nerves",[4,0.006,[26,7.958,0.1],[500,106.1,0.15],[70000,15.915,0.2],[40000000,15.915,0]],1038,0.46],["cortical","Bone, cortical (hard, skull)","Bones and joints",[2.5,0.02,[10,13.263,0.2],[180,79.577,0.2],[5000,159.16,0.2],[100000,15.915,0]],1990,0.4],["cancellous","Bone, cancellous (spongy)","Bones and joints",[2.5,0.07,[18,13.263,0.22],[300,79.577,0.25],[20000,159.16,0.2],[20000000,15.915,0]],1920,0.4],["marrow","Bone marrow","Bones and joints",[2.5,0.0005,[3,7.958,0.2],[25,15.915,0.1],[5000,1591.5,0.1],[2000000,15.915,0.1]],1040,0.22],["cartilage","Cartilage","Bones and joints",[4,0.15,[38,13.263,0.15],[2500,144.69,0.15],[100000,318.31,0.1],[40000000,15.915,0]],1097,0.47],["tendon","Tendon","Bones and joints",[4,0.25,[42,12.243,0.1],[60,6.366,0.1],[60000,318.31,0.22],[20000000,1.326,0]],null,null],["tooth","Tooth","Bones and joints",[2.5,0.02,[10,13.263,0.2],[180,79.577,0.2],[5000,159.16,0.2],[100000,15.915,0]],2160,0.5],["heart","Heart","Chest and blood",[4,0.05,[50,7.958,0.1],[1200,159.16,0.05],[450000,72.343,0.22],[25000000,4.547,0]],null,null],["deflated","Lung tissue, no air","Chest and blood",[4,0.2,[45,7.958,0.1],[1000,159.16,0.1],[500000,159.16,0.2],[10000000,15.915,0]],1050,0.39],["trachea","Trachea (windpipe)","Chest and blood",[2.5,0.3,[38,7.958,0.1],[400,63.662,0.1],[50000,15.915,0.2],[1000000,15.915,0]],null,null],["aorta","Aorta","Chest and blood",[4,0.25,[40,8.842,0.1],[50,3.183,0.1],[100000,159.16,0.2],[10000000,1.592,0]],null,null],["vessel","Blood vessel","Chest and blood",[4,0.25,[40,8.842,0.1],[50,3.183,0.1],[100000,159.16,0.2],[10000000,1.592,0]],1040,0.46],["blood","Blood","Chest and blood",[4,0.7,[56,8.377,0.1],[5200,132.63,0.1],[0,159.16,0.2],[0,15.915,0]],1058,0.493],["breastfat","Breast fat","Chest and blood",[2.5,0.01,[3,17.68,0.1],[15,63.66,0.1],[50000,454.7,0.1],[20000000,13.26,0]],null,null],["skin","Skin, dry","Skin, fat and muscle",[4,0.0002,[32,7.234,0],[1100,32.481,0.2],[0,159.16,0.2],[0,15.915,0.2]],1109,0.37],["wet","Skin, wet","Skin, fat and muscle",[4,0.0004,[39,7.958,0.1],[280,79.577,0],[30000,1.592,0.16],[30000,1.592,0.2]],1109,0.37],["fat","Fat","Skin, fat and muscle",[2.5,0.01,[3,7.958,0.2],[15,15.915,0.1],[33000,159.16,0.05],[10000000,7.958,0.01]],916,0.25],["muscle","Muscle","Skin, fat and muscle",[4,0.2,[50,7.234,0.1],[7000,353.68,0.1],[1200000,318.31,0.1],[25000000,2.274,0]],1046.9,0.5],["nail","Nail","Skin, fat and muscle",[2.5,0.02,[10,13.263,0.2],[180,79.577,0.2],[5000,159.16,0.2],[100000,15.915,0]],null,null],["mucous","Mucous membrane","Skin, fat and muscle",[4,0.0004,[39,7.958,0.1],[280,79.577,0],[30000,1.592,0.16],[30000,1.592,0.2]],1040,0.43],["cornea","Cornea","Eyes and mouth",[4,0.4,[48,7.958,0.1],[4000,159.16,0.05],[100000,15.915,0.2],[40000000,15.915,0]],1076,0.58],["lens","Eye lens","Eyes and mouth",[4,0.3,[42,7.958,0.1],[1500,79.577,0.1],[200000,159.16,0.1],[40000000,15.915,0]],1053,0.4],["retina","Retina","Eyes and mouth",[4,0.5,[50,7.958,0.1],[4000,159.16,0.1],[100000,159.16,0.2],[5000000,15.915,0]],null,null],["sclera","Sclera (white of the eye)","Eyes and mouth",[4,0.5,[50,7.958,0.1],[4000,159.16,0.1],[100000,159.16,0.2],[5000000,15.915,0]],1026,0.58],["vitreous","Vitreous humour (eye fluid)","Eyes and mouth",[4,1.5,[65,7.234,0],[30,159.16,0.1],[0,159.16,0],[0,15.915,0]],null,null],["tongue","Tongue","Eyes and mouth",[4,0.25,[50,7.958,0.1],[4000,159.16,0.1],[100000,159.16,0.2],[40000000,15.915,0]],null,null],["oesophagus","Oesophagus (food pipe)","Stomach and digestion",[4,0.5,[60,7.958,0.1],[2000,79.577,0.1],[100000,159.16,0.2],[40000000,15.915,0]],null,null],["stomach","Stomach","Stomach and digestion",[4,0.5,[60,7.958,0.1],[2000,79.577,0.1],[100000,159.16,0.2],[40000000,15.915,0]],null,null],["duodenum","Duodenum","Stomach and digestion",[4,0.5,[60,7.958,0.1],[2000,79.577,0.1],[100000,159.16,0.2],[40000000,15.915,0]],null,null],["smallint","Small intestine","Stomach and digestion",[4,0.5,[50,7.958,0.1],[10000,159.16,0.1],[500000,159.16,0.2],[40000000,15.915,0]],null,null],["colon","Colon","Stomach and digestion",[4,0.01,[50,7.958,0.1],[3000,159.16,0.2],[100000,159.16,0.2],[40000000,1.592,0]],null,null],["liver","Liver","Stomach and digestion",[4,0.02,[39,8.842,0.1],[6000,530.52,0.2],[50000,22.736,0.2],[30000000,15.915,0.05]],null,null],["gallbladder","Gall bladder","Stomach and digestion",[4,0.9,[55,7.579,0.05],[40,1.592,0],[1000,159.16,0.2],[10000,15.915,0]],null,null],["bile","Bile","Stomach and digestion",[4,1.4,[66,7.579,0.05],[50,1.592,0],[0,159.16,0.2],[0,15.915,0.2]],null,null],["pancreas","Pancreas","Stomach and digestion",[4,0.5,[55,7.958,0.1],[2500,159.16,0.1],[100000,159.16,0.2],[40000000,15.915,0]],null,null],["kidney","Kidney","Kidneys, bladder and reproductive",[4,0.05,[47,7.958,0.1],[3500,198.94,0.22],[250000,79.577,0.22],[30000000,4.547,0]],null,null],["bladder","Bladder","Kidneys, bladder and reproductive",[2.5,0.2,[16,8.842,0.1],[400,159.16,0.1],[100000,159.16,0.2],[10000000,15.915,0]],null,null],["prostate","Prostate","Kidneys, bladder and reproductive",[4,0.4,[55,7.958,0.1],[5000,159.16,0.1],[100000,159.16,0.2],[40000000,15.915,0]],null,null],["testis","Testis","Kidneys, bladder and reproductive",[4,0.4,[55,7.958,0.1],[5000,159.16,0.1],[100000,159.16,0.2],[40000000,15.915,0]],null,null],["uterus","Uterus","Kidneys, bladder and reproductive",[4,0.2,[55,7.958,0.1],[800,31.831,0.1],[300000,159.16,0.2],[35000000,1.061,0]],null,null],["cervix","Cervix","Kidneys, bladder and reproductive",[4,0.3,[45,7.958,0.1],[200,15.915,0.1],[150000,106.1,0.18],[40000000,1.592,0]],null,null],["ovary","Ovary","Kidneys, bladder and reproductive",[4,0.3,[40,8.842,0.15],[400,15.915,0.25],[100000,159.16,0.27],[40000000,15.915,0]],null,null],["spleen","Spleen","Glands and fluids",[4,0.03,[48,7.958,0.1],[2500,63.662,0.15],[200000,265.26,0.25],[50000000,6.366,0]],null,null],["thyroid","Thyroid","Glands and fluids",[4,0.5,[55,7.958,0.1],[2500,159.16,0.1],[100000,159.16,0.2],[40000000,15.915,0]],1050,0.53],["thymus","Thymus","Glands and fluids",[4,0.5,[55,7.958,0.1],[2500,159.16,0.1],[100000,159.16,0.2],[40000000,15.915,0]],1050,0.53],["gland","Gland (general)","Glands and fluids",[4,0.5,[55,7.958,0.1],[2500,159.16,0.1],[100000,159.16,0.2],[40000000,15.915,0]],1050,0.53],["lymph","Lymph","Glands and fluids",[4,0.5,[55,7.958,0.1],[2500,159.16,0.1],[100000,159.16,0.2],[40000000,15.915,0]],1040,0.49],["bodyfluid","Body fluid","Glands and fluids",[4,1.5,[65,7.234,0],[30,159.16,0.1],[0,159.16,0],[0,15.915,0]],1010,0.621]];
+const TS=[1e-12,1e-9,1e-6,1e-3],G={},INFO={};
+for(const [k,n,g,[e0,s0,...p],d,h] of PARTS){G[k]=[e0,s0,...p.map((q,i)=>[q[0],q[1]*TS[i],q[2]]).filter(q=>q[0])];INFO[k]={n,g,d,h}}
+INFO.lung={n:'Lung with air',g:'Chest and blood',d:null,h:null};
+G.edema=G.vitreous; // stand-in
+function normal(name,ghz,air){
+  const w=2*Math.PI*ghz*1e9,[e0,s0,...P]=G[name==='lung'?'deflated':name];let e=e0,s=s0;
+  for(const [d,t,a] of P){const n=1-a,u=Math.pow(w*t,n),p=1+u*Math.cos(n*Math.PI/2),q=u*Math.sin(n*Math.PI/2),m=p*p+q*q;e+=d*p/m;s+=w*E0*d*q/m}
+  if(name==='lung'){const A=kc(air/100);return {e:A.K*e+A.c,s:A.K*s}}
+  return {e,s};
+}
+const kc=f=>({K:2*(1-f)/(2+f), c:9*f/((2+f)*(2+f))});
+const psat=t=>.61094*Math.exp(17.625*t/(t+243.04));
+function skinT(t,rh){const pa=psat(t)*rh/100;return {pa,t:30+.138*t+.254*Math.min(pa,4.8)-.57*.1+.00128*58-.553*.5}}
+const TREF=skinT(25,44).t;
+function skinAdj(e,s,p){ // e,s: average of male and female, age 50, 25 C air, 44 % humidity
+  const dry=normal('skin',p.ghz,0),wet=normal('wet',p.ghz,0),h=Math.max(0,(p.rh-44)/56),T=skinT(p.airT,p.rh),d=T.t-TREF;
+  const fs=p.sex==='M'?33.2/31.3:p.sex==='F'?29.4/31.3:1,fa=1+(p.sex==='M'?.0005:.001)*(p.age-50);
+  const L=[['Humidity',1+h*(wet.e-dry.e)/e,s?1+h*(wet.s-dry.s)/s:1],['Sex',fs,fs],['Age',fa,fa],['Temperature',1-.004*d,1+.015*d]];
+  return {L,h,T,d,fs,fa,e:L.reduce((a,x)=>a*x[1],e),s:L.reduce((a,x)=>a*x[2],s)};
+}
+function airPct(p){ // share of air in a normal lung, lying down, mid-breath
+  const m=p.sex==='M',h=p.height/100,frc=m?2.34*h+.009*p.age-1.09:2.24*h+.001*p.age-1,vt=((m?50:45.5)+.91*(p.height-152.4))*16.4/1000,va=.75*frc+.25;
+  return {frc,vt,va,air:100*va/(vt+va)};
+}
+function other(o,ch){ // the same case for another person or city
+  const p={...o,...ch};
+  if(o.lung){const A=kc(o.air/100),eh=(o.eps-A.c)/A.K,sh=o.sig/A.K;p.air=airPct(p).air;const B=kc(p.air/100);p.eps=B.K*eh+B.c;p.sig=B.K*sh}
+  else{const a=skinAdj(o.eps0,o.sig0,p);p.eps=a.e;p.sig=a.s}
+  return calc(p,o.pct);
+}
+function calc(o,pct){
+  const x=pct/100, F={e:o.addE,s:o.addS}, f0=o.lung?o.air/100:0, A=kc(f0);
+  const eh=(o.eps-A.c)/A.K, sh=o.sig/A.K, vt=1-f0, vw=x/(1-x)*vt, va=Math.max(f0-.75*vw,0);
+  const f1=va/(vt+vw+va), B=kc(f1), em=(1-x)*eh+x*F.e, sm=(1-x)*sh+x*F.s;
+  return {x,F,f0,A,eh,sh,f1,B,em,sm,e:B.K*em+B.c,s:B.K*sm};
+}
+
+/* bulk model */
+const nk=t=>String(t??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const COLS=['id','tissue','frequency_ghz','normal_eps','normal_conductivity','use_factors','sex','age','height_cm','air_temp_c','city','humidity_pct','air_pct','added_material','added_eps','added_conductivity','added_pct'];
+const TIS={skindry:'skin',skinwet:'wet',wetskin:'wet',lungtissue:'deflated',lungwithair:'lung',lunginflated:'lung',lungdeflated:'deflated',brain:'grey',graymatter:'grey',greymatter:'grey',brain_gray:'grey',braingraymatter:'grey',whitematter:'white',skull:'cortical',bone:'cortical',corticalbone:'cortical',bonecortical:'cortical',cancellousbone:'cancellous',bonecancellous:'cancellous',spongybone:'cancellous',bonemarrow:'marrow',teeth:'tooth',windpipe:'trachea',esophagus:'oesophagus',smallintestine:'smallint',intestine:'smallint',largeintestine:'colon',gallbladder:'gallbladder',cerebrospinalfluid:'csf',spinalcord:'spinal',bloodvessel:'vessel',eyelens:'lens',vitreoushumor:'vitreous',vitreoushumour:'vitreous',breast:'breastfat',testicle:'testis',ligament:'tendon',other:'other',own:'other'};
+const ADD={edema:'edema',edemafluid:'edema',oedema:'edema',fluid:'edema',water:'edema',blood:'blood',csf:'csf',cerebrospinalfluid:'csf',fat:'fat',other:'own',bile:'bile',own:'own'};
+PARTS.forEach(([k,n])=>{TIS[nk(k)]=k;TIS[nk(n)]=k;TIS[nk(n.split(/[,(]/)[0]+(n.includes(', ')?n.split(', ')[1].split(' (')[0]:''))]=k});TIS.lung='lung';
+const ALIAS={bangalore:'Bengaluru',delhi:'New Delhi',calcutta:'Kolkata',trivandrum:'Thiruvananthapuram',bhubaneshwar:'Bhubaneswar',prayagraj:'Allahabad',goa:'Panaji',madras:'Chennai',bombay:'Mumbai',vizag:'Visakhapatnam'};
+const CK=Object.fromEntries(Object.keys(CITY).map(c=>[nk(c),c]));
+function evalRow(r){
+  let err='';const has=k=>String(r[k]??'').trim()!=='',fail=m=>{if(!err)err=m};
+  const num=(k,d,lo,hi)=>{if(!has(k))return d;const v=Number(String(r[k]).trim().replace(/%$/,''));if(!isFinite(v)||v<lo||v>hi)fail(`${k} must be ${lo} to ${hi}`);return v};
+  const T=has('tissue')?TIS[nk(r.tissue)]:'skin',M=has('added_material')?ADD[nk(r.added_material)]:'edema';
+  if(!T)fail('Unknown tissue: '+r.tissue);if(!M)fail('Unknown added material: '+r.added_material);
+  const sx=nk(r.sex),sex=/^(m|male|man)$/.test(sx)?'M':/^(f|female|woman)$/.test(sx)?'F':'';if(sx&&!sex)fail('sex must be M or F');
+  const uf=nk(r.use_factors);if(uf&&!/^(y|yes|true|1|n|no|false|0)$/.test(uf))fail('use_factors must be yes or no');const use=!/^(n|no|false|0)$/.test(uf);
+  const o={lung:T==='lung',ghz:num('frequency_ghz',1.5,.1,20),sex,age:num('age',50,18,90),height:num('height_cm',170,140,210),airT:num('air_temp_c',25,20,50),air:num('air_pct',72.5,0,90)};
+  const pct=num('added_pct',0,0,60);let e=num('normal_eps',NaN,1,200),s=num('normal_conductivity',NaN,0,50);
+  if(has('normal_eps')!==has('normal_conductivity'))fail('Give both normal_eps and normal_conductivity, or neither');
+  if(T==='other'&&!has('normal_eps'))fail('Give normal_eps and normal_conductivity for this tissue');
+  if(has('added_eps')!==has('added_conductivity')||(M==='own'&&!has('added_eps')))fail('Give both added_eps and added_conductivity');
+  let city='';if(has('city')){city=CK[nk(r.city)]||ALIAS[nk(r.city)]||'';if(!city&&!has('humidity_pct'))fail('Unknown city: '+r.city+'. Give humidity_pct')}
+  o.rh=num('humidity_pct',city?CITY[city]:44,5,100);
+  if(o.lung&&use&&!has('air_pct')&&!err){if(!sex)fail('Lung needs sex, or air_pct');else o.air=airPct(o).air}
+  if(err)return {err};
+  if(!has('normal_eps')){const v=normal(T,o.ghz,o.air);e=v.e;s=v.s}
+  let note='';
+  if(T==='skin'&&use){const a=skinAdj(e,s,o);e=a.e;s=a.s;if(a.T.pa>4.8)note='Heat and humidity effect capped'}
+  if(has('added_eps')){o.addE=num('added_eps',0,1,200);o.addS=num('added_conductivity',0,0,50)}else{const v=normal(M,o.ghz,0);o.addE=v.e;o.addS=v.s}
+  if(err)return {err};
+  if(o.lung&&(e-kc(o.air/100).c)/kc(o.air/100).K<1)return {err:'normal_eps is too low for that much air'};
+  o.eps=e;o.sig=s;const c=calc(o,pct),g=Math.floor(o.age/10)*10;
+  return {ne:e,ns:s,e:c.e,s:c.s,note,v:{tissue:has('tissue')?String(r.tissue).trim():'skin',sex:sex==='M'?'Male':sex==='F'?'Female':'Not given',age:has('age')?o.age:null,band:has('age')?g+' to '+(g+9):'Not given',added_pct:pct,humidity:T==='skin'&&use?o.rh:null,air_temp_c:T==='skin'&&use?o.airT:null,frequency_ghz:o.ghz,city:city||(has('city')?String(r.city):'Not given'),added_material:has('added_material')?String(r.added_material):'edema'}};
+}
+const HEAD={eps:'normal_eps',er:'normal_eps',normaler:'normal_eps',conductivity:'normal_conductivity',sigma:'normal_conductivity',kappa:'normal_conductivity',normalconductivitysm:'normal_conductivity',gender:'sex',freq:'frequency_ghz',frequency:'frequency_ghz',ghz:'frequency_ghz',temp:'air_temp_c',temperature:'air_temp_c',airtemperature:'air_temp_c',airtemp:'air_temp_c',humidity:'humidity_pct',rh:'humidity_pct',height:'height_cm',fluid:'added_pct',fluidpct:'added_pct',fluidpercent:'added_pct',added:'added_pct',percent:'added_pct',material:'added_material',name:'id',patient:'id',patientid:'id',air:'air_pct'};
+COLS.forEach(c=>HEAD[nk(c)]=c);
+function parseCSV(t){
+  t=t.replace(/^\uFEFF/,'');const l1=t.split(/\r?\n/).find(l=>l.trim())||'',D=['\t',';',','].reduce((a,b)=>l1.split(b).length>l1.split(a).length?b:a,',');
+  const out=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&!c)q=true;else if(h===D){row.push(c);c=''}else if(h==='\n'||h==='\r'){if(h==='\r'&&t[i+1]==='\n')i++;row.push(c);out.push(row);row=[];c=''}else c+=h}
+  if(c||row.length){row.push(c);out.push(row)}
+  const R=out.filter(x=>x.some(y=>y.trim()));if(!R.length)return {rows:[],unknown:[],known:0};
+  const H=R[0].map(h=>HEAD[nk(h)]||''),known=H.filter(Boolean).length;
+  return {known,unknown:R[0].filter((h,i)=>!H[i]&&h.trim()),rows:R.slice(1).map(x=>{const o={};H.forEach((h,i)=>{const v=(x[i]||'').trim();if(h&&v)o[h]=v});return o})};
+}
+const cell=v=>{let t=String(v??'');if(/^[=+@\t]|^-(?![\d.])/.test(t))t="'"+t;return /[",\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+/* end model */
+
+
+const fx=(v,n)=>v.toFixed(n), chg=(v,b)=>{const p=(v/b-1)*100;return b?(p>=0?'+':'−')+Math.abs(p).toFixed(1)+'%':'–'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function read(){
+  const o={lung:S.t==='lung'}, bad=[], v=(i,lo,hi,n)=>{const s=$(i).value.trim(),k=Number(s);if(s===''||!isFinite(k)||k<lo||k>hi)bad.push(n+' must be '+lo+' to '+hi);return k};
+  o.eps=v('eps',1,200,'Eps');o.sig=v('sig',0,50,'Conductivity');o.ghz=v('ghz',.1,20,'Frequency');
+  o.addE=v('addE',1,200,'Added Eps');o.addS=v('addS',0,50,'Added conductivity');o.air=o.lung?v('air',0,90,'Air'):0;o.pct=v('pct',0,60,'Added amount');o.mild=v('mild',0,60,'First case');o.severe=v('severe',0,60,'Second case');
+  o.from=v('from',0,60,'Range start');o.to=v('to',0,60,'Range end');o.step=v('step',.1,60,'Step');
+  o.kind=o.lung?'lung':/skin/.test($('preset').value)?'skin':'other';o.use=o.kind!=='other'&&$('on').value==='yes';o.sex=$('sex').value;o.eps0=o.eps;o.sig0=o.sig;
+  if(o.use){o.age=v('age',18,90,'Age');if(o.lung)o.height=v('height',140,210,'Height');else{o.airT=v('airT',20,50,'Air temperature');o.rh=v('rh',5,100,'Humidity')}}
+  if(!bad.length&&o.use&&!o.lung){o.adj=skinAdj(o.eps,o.sig,o);o.eps=o.adj.e;o.sig=o.adj.s}
+  if(!bad.length&&o.to<o.from)bad.push('Range end must not be below the start');
+  if(!bad.length&&(o.to-o.from)/o.step>300)bad.push('Use a larger step: the table holds up to 300 rows');
+  if(!bad.length&&o.lung&&(o.eps-kc(o.air/100).c)/kc(o.air/100).K<1)bad.push('Eps is too low for that much air');
+  return {o,bad};
+}
+function list(o){const r=[];for(let i=0;;i++){const p=+(o.from+i*o.step).toFixed(4);if(p>o.to+1e-9)break;r.push(p)}if(r[r.length-1]<o.to)r.push(o.to);return r}
+let cur=null;
+
+function picture(o,r){
+  const W=480,H=416,p=52,out=[`<rect width="${W}" height="${H}" fill="var(--${o.lung?'cell':'fluid'})"/>`];
+  if(o.lung){ // tile areas are true to the volume fractions
+    const wet=(1-r.f1)*r.x, ra=p*Math.sqrt(r.f1/Math.PI), rw=Math.min(p*Math.sqrt((r.f1+wet)/Math.PI),p*.5);
+    for(let y=0;y<8;y++)for(let i=0;i<10;i++){const cx=i*p+6,cy=y*p+p/2;out.push(`<circle cx="${cx}" cy="${cy}" r="${rw}" fill="var(--fluid)"/><circle cx="${cx}" cy="${cy}" r="${ra}" fill="var(--bg)"/>`)}
+  }else{
+    const c=p*Math.sqrt(1-r.x);
+    for(let y=0;y<9;y++)for(let i=-1;i<10;i++){const x=i*p+(y%2?p/2:0)+(p-c)/2,yy=y*p-26+(p-c)/2;out.push(`<rect x="${x}" y="${yy}" width="${c}" height="${c}" rx="${c*.12}" fill="var(--cell)"/><circle cx="${x+c*.55}" cy="${yy+c*.5}" r="${c*.13}" fill="var(--ink)" opacity=".45"/>`)}
+  }
+  $('tissue').innerHTML=out.join('');
+}
+function chart(id,k,o,n){
+  const el=$(id),W=el.clientWidth||320,H=210,L=44,R=12,T=14,B=30,pts=[];
+  for(let p=0;p<=60;p+=2)pts.push([p,calc(o,p)[k]]);
+  const ys=pts.map(p=>p[1]);let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo||1)*.08;lo-=pad;hi+=pad;
+  const X=p=>L+p/60*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),cp=calc(o,o.pct)[k];
+  let s='';for(let i=0;i<4;i++){const v=lo+(hi-lo)*(i+.5)/4;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${v.toFixed(n)}</text>`}
+  for(let p=0;p<=60;p+=10)s+=`<text x="${X(p)}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--mute)">${p}</text>`;
+  s+=`<rect x="${X(o.from)}" y="${T}" width="${Math.max(X(o.to)-X(o.from),1)}" height="${H-T-B}" fill="var(--band)" opacity=".6"/><path d="M${pts.map(p=>X(p[0])+','+Y(p[1])).join('L')}" fill="none" stroke="var(--fluid)" stroke-width="3"/>`;
+  s+=`<circle cx="${X(o.pct)}" cy="${Y(cp)}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`;
+  el.innerHTML=s;
+}
+function steps(o,r){
+  const x=r.x,y=1-x,q=fx(x,3),z=fx(y,3),a=[];
+  if(o.use&&!o.lung){const A=o.adj,d=normal('skin',o.ghz,0),w=normal('wet',o.ghz,0);
+   a.push(['Humidity and skin temperature',[`Wetness h = (${o.rh} − 44) ÷ 56${o.rh<44?', held at 0':''} = ${fx(A.h,3)}`,`Vapour pressure = ${fx(A.T.pa,2)} kPa`,`Skin temperature = ${fx(A.T.t,2)} °C, so ΔT = ${fx(A.T.t,2)} − ${fx(TREF,2)} = ${fx(A.d,2)}`]]);
+   a.push(['Sex and age factors',[`Sex = ${o.sex==='M'?'33.2':'29.4'} ÷ 31.3 = ${fx(A.fs,4)}`,`Age = 1 + ${o.sex==='M'?'0.0005':'0.0010'}(${o.age} − 50) = ${fx(A.fa,4)}`]]);
+   a.push(['Normal skin for this person',[`Eps = [${fx(o.eps0,3)} + ${fx(w.e-d.e,3)}(${fx(A.h,3)})] × ${fx(A.fs,4)} × ${fx(A.fa,4)} × [1 − 0.004(${fx(A.d,2)})] = ${fx(A.e,2)}`,`Conductivity = [${fx(o.sig0,4)} + ${fx(w.s-d.s,4)}(${fx(A.h,3)})] × ${fx(A.fs,4)} × ${fx(A.fa,4)} × [1 + 0.015(${fx(A.d,2)})] = ${fx(A.s,3)} S/m`]]);}
+  if(o.use&&o.lung){const A=airPct(o),m=o.sex==='M';a.push(['Air in this person\'s lung',[`Resting air = ${m?'2.34':'2.24'}(${fx(o.height/100,2)}) + ${m?'0.009':'0.001'}(${o.age}) − ${m?'1.09':'1.00'} = ${fx(A.frc,3)} L`,`Air lying down = 0.75(${fx(A.frc,3)}) + 0.25 = ${fx(A.va,3)} L`,`Air share = ${fx(A.va,3)} ÷ (${fx(A.vt,3)} + ${fx(A.va,3)}) = ${fx(A.air,1)}%`]]);}
+  a.push(['Added material at '+o.ghz+' GHz',[`Eps = ${fx(r.F.e,2)}`,`Conductivity = ${fx(r.F.s,3)} S/m`]]);
+  if(o.lung)a.push(['Take the air out of the normal lung',[`K = 2(1 − ${fx(r.f0,3)}) ÷ (2 + ${fx(r.f0,3)}) = ${fx(r.A.K,4)}`,`c = 9(${fx(r.f0,3)}) ÷ (2 + ${fx(r.f0,3)})² = ${fx(r.A.c,4)}`,`Eps = (${o.eps} − ${fx(r.A.c,4)}) ÷ ${fx(r.A.K,4)} = ${fx(r.eh,2)}`,`Conductivity = ${o.sig} ÷ ${fx(r.A.K,4)} = ${fx(r.sh,3)} S/m`]]);
+  a.push([o.lung?'Mix it into the airless tissue':'Mix it into the normal tissue',[`Eps = ${z}(${fx(r.eh,3)}) + ${q}(${fx(r.F.e,3)}) = ${fx(r.em,2)}`,`Conductivity = ${z}(${fx(r.sh,4)}) + ${q}(${fx(r.F.s,4)}) = ${fx(r.sm,3)} S/m`]]);
+  if(o.lung){a.push(['New air fraction after air is pushed out',[`Air = ${fx(r.f1*100,1)}% (was ${fx(r.f0*100,1)}%)`,`K = ${fx(r.B.K,4)}, c = ${fx(r.B.c,4)}`]]);
+   a.push(['Put the air back',[`Eps = ${fx(r.B.K,4)}(${fx(r.em,2)}) + ${fx(r.B.c,4)} = ${fx(r.e,2)}`,`Conductivity = ${fx(r.B.K,4)}(${fx(r.sm,3)}) = ${fx(r.s,3)} S/m`]]);}
+  a.push(['Change from normal',[`Eps: ${chg(r.e,o.eps)}`,`Conductivity: ${chg(r.s,o.sig)}`]]);
+  $('steps').innerHTML=a.map(([h,l])=>`<li><b>${esc(h)}</b>${l.map(t=>`<span>${esc(t)}</span>`).join('')}</li>`).join('');
+  $('wp').textContent=o.pct;
+}
+function draw(){
+  $('airbox').hidden=S.t!=='lung';$('copyM').hidden=$('mat').hidden=S.t==='lung';
+  const lung=S.t==='lung',skin=!lung&&/skin/.test($('preset').value),yes=$('on').value==='yes';
+  $('who').hidden=!lung&&!skin;$('hbox').hidden=!lung;document.querySelectorAll('.sk').forEach(e=>e.hidden=!skin);$('air').readOnly=lung&&yes;
+  $('whoNote').textContent=lung?'Age, sex and height set the air in the lung. Air temperature and humidity are left out because deep lung stays near 37 °C.':skin?'The normal values above are for an average adult aged 50 in 25 °C air at 44% humidity. If you measured them on this person, choose No.':'Values are for an average adult. Age, sex, temperature and humidity change only skin and lung here, because there is no sourced formula for this body part yet.';
+  const {o,bad}=read();$('msg').textContent=bad.length?bad[0]+'. Results show the last valid values.':'';
+  if(bad.length)return;cur=o;
+  const r=calc(o,o.pct);
+  $('oE').textContent=fx(r.e,2);$('oS').textContent=fx(r.s,3);$('dE').textContent=chg(r.e,o.eps);$('dS').textContent=chg(r.s,o.sig);
+  picture(o,r);steps(o,r);
+  $('compare').hidden=!o.use;$('cityBox').hidden=o.lung;
+  if(o.use){
+    const row=(k,l,ch,me)=>{const a=other(o,{...ch,sex:'M'}),b=other(o,{...ch,sex:'F'});return `<tr${me?' class="me"':''}><td>${l}</td>${k}<td>${fx(a.e,2)}</td><td>${fx(a.s,3)}</td><td>${fx(b.e,2)}</td><td>${fx(b.s,3)}</td></tr>`};
+    const near=[...Array(11)].map((_,i)=>25+5*i).reduce((a,b)=>Math.abs(b-o.age)<Math.abs(a-o.age)?b:a);
+    $('ageRows').innerHTML=[...Array(11)].map((_,i)=>{const a=25+5*i;return row('',a,{age:a},a===near)}).join('');
+    if(!o.lung)$('cityRows').innerHTML=Object.entries(CITY).map(([c,h])=>row(`<td>${h}</td>`,c,{rh:h},c===$('city').value)).join('');
+    $('cp').textContent=o.pct;
+  }
+  const pc=k=>(k>=1?'+':'−')+Math.abs((k-1)*100).toFixed(1)+'%';
+  $('fac').innerHTML=!o.use?'':o.lung?`<div class="h"><span>Air in this person's lung</span><span></span><span>${fx(o.air,1)}%</span></div>`:
+    '<div class="h"><span>Effect on normal skin</span><span>Eps</span><span>S/m</span></div>'+o.adj.L.map(l=>`<div><span>${l[0]}</span><span>${pc(l[1])}</span><span>${pc(l[2])}</span></div>`).join('')+`<div class="h"><span>Normal for this person</span><span>${fx(o.eps,2)}</span><span>${fx(o.sig,3)}</span></div>`;
+  if(o.use&&!o.lung&&o.adj.T.pa>4.8)$('msg').textContent='This heat and humidity is beyond the skin temperature formula, so its effect is capped.';
+  const c=[0,o.mild,o.severe].map(p=>calc(o,p)),mE=Math.max(...c.map(v=>v.e)),mS=Math.max(...c.map(v=>v.s))||1;
+  c.forEach((v,i)=>{$('c'+i).innerHTML=`<div class="v">${fx(v.e,2)}</div>Eps ${i?chg(v.e,o.eps):''}<div class="bar"><i style="width:${v.e/mE*100}%"></i></div><div class="v">${fx(v.s,3)}</div>S/m ${i?chg(v.s,o.sig):''}<div class="bar"><i style="width:${v.s/mS*100}%"></i></div>`});
+  $('rows').innerHTML=list(o).map(p=>{const v=calc(o,p);return `<tr><td>${p}%</td><td>${fx(v.e,2)}</td><td>${fx(v.s,3)}</td><td>${chg(v.e,o.eps)}</td><td>${chg(v.s,o.sig)}</td></tr>`}).join('');
+  parts(o);chart('g1','e',o,1);chart('g2','s',o,2);
+}
+const partVals=o=>[...PARTS.map(p=>p[0]),'lung'].map(k=>{const L=k==='lung',v=normal(k,o.ghz,L?72.5:0),q={lung:L,air:L?72.5:0,eps:v.e,sig:v.s,addE:o.addE,addS:o.addS};return {k,...INFO[k],e:v.e,s:v.s,r:calc(q,o.pct)}}).sort((a,b)=>GRP.indexOf(a.g)-GRP.indexOf(b.g));
+const GRP=[...new Set(PARTS.map(p=>p[2]))];
+$('ptG').innerHTML='<option value="">Whole body</option>'+GRP.map(g=>`<option>${g}</option>`).join('');
+function parts(o){
+  $('ptF').textContent=o.ghz;$('ptP').textContent=o.pct;$('ptM').textContent=$('add').value==='own'?'of your material':$('add').selectedOptions[0].textContent.replace(/ \(.*/,'').toLowerCase();
+  const q=$('ptQ').value.trim().toLowerCase(),g=$('ptG').value,me=$('preset').value;let last='';
+  $('ptB').innerHTML=partVals(o).filter(x=>(!g||x.g===g)&&(!q||(x.n+' '+x.g+' '+x.k).toLowerCase().includes(q))).map(x=>(x.g!==last?(last=x.g,`<tr class="gh"><td colspan="7">${x.g}</td></tr>`):'')+`<tr${x.k===me?' class="me"':''}><td><button type="button" data-k="${x.k}">${x.n}</button></td><td>${fx(x.e,2)}</td><td>${fx(x.s,3)}</td><td>${fx(x.r.e,2)}</td><td>${fx(x.r.s,3)}</td><td class="hs">${chg(x.r.e,x.e)}</td><td class="hs">${chg(x.r.s,x.s)}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:left">No body part matches. Try a shorter word, or enter your own values in the calculator.</td></tr>';
+}
+['ptQ','ptG'].forEach(i=>$(i).addEventListener('input',()=>cur&&parts(cur)));
+$('ptB').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;$('preset').value=k;$('preset').dispatchEvent(new Event('input'));$('preset').scrollIntoView({block:'center'});$('preset').focus({preventScroll:true})});
+$('ptD').addEventListener('click',()=>{if(!cur)return;give('ptD','body-parts-'+cur.ghz+'GHz.csv',csv([['body_part','area','frequency_ghz','normal_eps','normal_conductivity','added_pct','added_eps','added_conductivity','result_eps','result_conductivity'],...partVals(cur).map(x=>[x.n,x.g,cur.ghz,fx(x.e,5),fx(x.s,5),cur.pct,fx(cur.addE,5),fx(cur.addS,5),fx(x.r.e,5),fx(x.r.s,5)])]))});
+function fill(){ // load built-in normal values for the chosen tissue, frequency and air
+  const p=$('preset').value,g=Number($('ghz').value),a=Number($('air').value);
+  if(p.startsWith('own')||!(g>=.1&&g<=20)||(p==='lung'&&!(a>=0&&a<=90)))return;
+  const v=normal(p,g,a);$('eps').value=+v.e.toFixed(5);$('sig').value=+v.s.toFixed(5);
+  if(S.t==='solid'){const I=INFO[p];$('mname').value=I.n.replace(/\s*\(.*\)/,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,24);$('rho').value=I.d??'';$('heat').value=I.h??''}
+}
+function setAir(){ // age, sex and height give the air share of a lung
+  if(S.t!=='lung'||$('on').value!=='yes')return;
+  const p={sex:$('sex').value,age:Number($('age').value),height:Number($('height').value)};
+  if(p.age>=18&&p.age<=90&&p.height>=140&&p.height<=210){$('air').value=+airPct(p).air.toFixed(4);fill()}
+}
+function fillAdd(){
+  const p=$('add').value,g=Number($('ghz').value);if(p==='own'||!(g>=.1&&g<=20))return;
+  const v=normal(p,g,0),[d,h]={edema:[1005,.6],blood:[1050,.52],csf:[1007,.57],fat:[911,.21],bile:['','']}[p];
+  $('addE').value=+v.e.toFixed(5);$('addS').value=+v.s.toFixed(5);$('rho2').value=d;$('heat2').value=h;
+}
+function keep(){ids.forEach(i=>S[S.t][i]=$(i).value);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function show(){ids.forEach(i=>$(i).value=S[S.t][i]);$('slider').value=S[S.t].pct;setAir();draw()}
+async function copy(btn,text){
+  const b=$(btn),old=b.dataset.l||(b.dataset.l=b.textContent);
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied';$('out').hidden=true}
+  catch(e){const t=$('out');t.hidden=false;t.value=text;t.focus();t.select();b.textContent='Select and copy below'}
+  setTimeout(()=>b.textContent=old,1800);
+}
+ids.forEach(i=>$(i).addEventListener('input',()=>{if(i==='preset'){const t=$(i).value;if(/lung$/.test(t)!==(S.t==='lung')){const g=$('ghz').value;$('preset').value=S[S.t].preset;keep();const old=S[S.t];S.t=/lung$/.test(t)?'lung':'solid';['on','sex','age'].forEach(k=>S[S.t][k]=old[k]);S[S.t].ghz=g;S[S.t].preset=t;show();fillAdd()}fill()}if(i==='eps'||i==='sig')$('preset').value=/skin/.test($('preset').value)?'ownskin':S.t==='lung'?'ownlung':'own';
+  if(i==='city'&&$(i).value!=='own')$('rh').value=CITY[$(i).value];if(i==='rh')$('city').value='own';if(['age','sex','height','on'].includes(i))setAir();if(i==='addE'||i==='addS')$('add').value='own';if(i==='ghz'||i==='add')fillAdd();if(i==='ghz'||i==='air')fill();if(i==='pct')$('slider').value=$('pct').value;keep();draw()}));
+$('slider').addEventListener('input',()=>{$('pct').value=$('slider').value;keep();draw()});
+$('copyT').addEventListener('click',()=>cur&&copy('copyT','Added_percent\tEps\tConductivity_S_per_m\n'+list(cur).map(p=>{const v=calc(cur,p);return [p,fx(v.e,6),fx(v.s,6)].join('\t')}).join('\n')));
+$('copyM').addEventListener('click',()=>{if(!cur)return;
+  const n=($('mname').value.trim()||'Tissue').replace(/\s+/g,'_'),d=Number($('rho').value),h=Number($('heat').value),d2=Number($('rho2').value),h2=Number($('heat2').value);
+  if(!(d>0&&h>0&&d2>0&&h2>0)){$('mat').open=true;[...'rho heat rho2 heat2'.split(' ')].some(i=>!(Number($(i).value)>0)&&($(i).focus(),true));$('copyM').textContent='Fill in density and heat first';setTimeout(()=>$('copyM').textContent='Copy material lines',2600);return}
+  copy('copyM','// Material name                         Num     Eps      Mue     Kappa      Rho        K       Red   Green   Blue\n'+list(cur).map((p,i)=>{const v=calc(cur,p),x=p/100;return (n+'_Add'+String(p).replace('.','p')).padEnd(38)+String(i+1).padStart(5)+fx(v.e,6).padStart(13)+'   1.0'+fx(v.s,6).padStart(11)+fx((1-x)*d+x*d2,0).padStart(8)+fx((1-x)*h+x*h2,2).padStart(10)+'     255    224    189'}).join('\n'))});
+function start(d){
+  let s=d&&d.t?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(s&&(s.t==='solid'||s.t==='lung'))S={t:s.t,solid:{...DEF.solid,...s.solid},lung:{...DEF.lung,...s.lung}};
+  show();boot(d);
+}
+
+/* analytics view */
+const OUT=['normal_eps_for_case','normal_conductivity_for_case','result_eps','result_conductivity','eps_change_pct','conductivity_change_pct','note'],BK='tissue-bulk-1',MAX=20000,PER=25;
+const SIX=['Kota','New Delhi','Bengaluru','Chennai','Mumbai','Thiruvananthapuram'];
+let data=[],res=[],pg=0,undo=null,sample=true,dl=null,tm=0;
+const nums=i=>$(i).value.split(/[,;\s]+/).filter(Boolean).map(Number);
+function combos(){
+  const t=$('bT').value,a=Number($('b1').value),b=Number($('b2').value),st=Number($('b3').value),L={A:nums('bA'),P:nums('bP'),F:nums('bF'),H:nums('bH')};
+  if(!(a>=18&&b<=90&&b>=a&&st>=1))return {err:'Ages must run from 18 to 90 with a step of 1 or more'};
+  const bad=[['A','Air temperatures',20,50],['P','Added amounts',0,60],['F','Frequencies',.1,20],['H','Heights',140,210]].find(([k,,lo,hi])=>!L[k].length||L[k].some(v=>!(v>=lo&&v<=hi)));
+  if(bad)return {err:`${bad[1]} must be numbers from ${bad[2]} to ${bad[3]}, separated by commas`};
+  const ages=[];for(let x=a;x<=b;x+=st)ages.push(x);
+  const who=t==='skin'||t==='lung',S1=who?$('bS').value.split(','):[''],A1=who?ages:[''],C=t==='skin'?($('bC').value==='6'?SIX:Object.keys(CITY)):[''],T1=t==='skin'?L.A:[''],H1=t==='lung'?L.H:[''],TT=t==='all'?[...PARTS.map(p=>p[0]),'lung']:[t];
+  return {n:TT.length*S1.length*A1.length*C.length*T1.length*H1.length*L.P.length*L.F.length,make(){const o=[];for(const t of TT)for(const f of L.F)for(const s of S1)for(const g of A1)for(const h of H1)for(const c of C)for(const q of T1)for(const p of L.P){const r={id:String(o.length+1),tissue:t,frequency_ghz:f,sex:s,age:g,height_cm:h,city:c,air_temp_c:q,added_material:$('bM').value,added_pct:p};if(TT.length>1)r.use_factors='no';for(const k in r)r[k]=String(r[k]);o.push(r)}return o}};
+}
+function countB(){const c=combos();$('bN').textContent=c.err?c.err+'.':c.n.toLocaleString('en-IN')+' rows'+(c.n>MAX?'. The limit is '+MAX.toLocaleString('en-IN')+', so narrow the choices.':'.');$('bGo').disabled=$('bAdd').disabled=!!c.err||c.n>MAX}
+const say=m=>{$('aMsg').textContent=m};
+function set(rows,msg,add){
+  const n=add?data.concat(rows):rows;if(n.length>MAX){say('That makes '+n.length.toLocaleString('en-IN')+' rows. The limit is '+MAX.toLocaleString('en-IN')+'.');$('aMsg').scrollIntoView({block:'center'});return}
+  undo=data.map(r=>({...r}));$('rUn').disabled=false;data=n;pg=add?Math.floor(Math.max(0,n.length-1)/PER):0;sample=false;run();if(msg)say(msg);
+}
+function run(){res=data.map(evalRow);save();analyse();grid()}
+function save(){try{const t=JSON.stringify(data);if(t.length<2e6&&!sample)localStorage.setItem(BK,t);else localStorage.removeItem(BK)}catch(e){}}
+const stat=a=>{const n=a.length;if(!n)return null;let s=0,lo=1/0,hi=-1/0;for(const v of a){s+=v;if(v<lo)lo=v;if(v>hi)hi=v}const m=s/n,b=[...a].sort((x,y)=>x-y);let q=0;for(const v of a)q+=(v-m)*(v-m);return {n,mean:m,sd:n>1?Math.sqrt(q/(n-1)):0,min:lo,max:hi,median:n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2}};
+const lab=i=>$(i).selectedOptions[0].textContent;
+const shown=()=>{const t=$('aT').value;return res.filter(x=>!x.err&&(!t||nk(x.v.tissue)===t))};
+function groups(R,k,g){const m=new Map();for(const x of R){const v=x.v[g]??'Not given';if(!m.has(v))m.set(v,[]);m.get(v).push(x[k])}return [...m].map(([v,a])=>({v,...stat(a)})).sort((a,b)=>typeof a.v==='number'&&typeof b.v==='number'?a.v-b.v:g==='city'?(CITY[a.v]||0)-(CITY[b.v]||0):String(a.v).localeCompare(String(b.v)))}
+function analyse(){
+  const ts=[...new Map(res.filter(x=>!x.err).map(x=>[nk(x.v.tissue),x.v.tissue]))],was=$('aT').value;
+  $('aT').innerHTML='<option value="">All tissues</option>'+ts.map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');$('aT').value=ts.some(t=>t[0]===was)?was:'';
+  const bad=res.filter(x=>x.err).length,R=shown(),E=stat(R.map(x=>x.e)),C=stat(R.map(x=>x.s));
+  $('aNote').textContent=(sample?'This is example data. Load or build your own below. ':'')+(ts.length>1&&!$('aT').value?'Tissues are mixed here, so choose one for a fair average.':'');
+  const K=(t,v)=>`<div><b>${v}</b>${t}</div>`;
+  $('kpi').innerHTML=K('Rows calculated',R.length.toLocaleString('en-IN'))+K('Rows with a problem',bad.toLocaleString('en-IN'))+(E?K('Average Eps',fx(E.mean,2))+K('Eps range',fx(E.min,1)+'–'+fx(E.max,1))+K('Average S/m',fx(C.mean,3))+K('S/m range',fx(C.min,2)+'–'+fx(C.max,2)):'');
+  ['dRes','dSum','dMat'].forEach(i=>$(i).disabled=!R.length);$('dRes').disabled=!data.length;
+  const y=$('aY').value,G=groups(R,y,$('aG').value),mx=Math.max(...G.map(g=>g.mean),1e-9);
+  $('gT').textContent='Average '+lab('aY')+' by '+lab('aG').toLowerCase();
+  $('gb').innerHTML=G.length?G.slice(0,40).map(g=>`<div class="g"><span>${esc(g.v)}${$('aG').value==='added_pct'?'%':''}</span><i style="width:${g.mean/mx*100}%"></i><b>${fx(g.mean,y==='e'?2:3)}</b></div>`).join('')+(G.length>40?'<p>First 40 groups shown. The summary file has all.</p>':''):'<p>No calculated rows yet.</p>';
+  scatter(R);
+}
+function scatter(R){
+  const el=$('sc'),W=el.clientWidth||340,H=320,L=48,Rr=14,T=12,B=44,k=$('aX').value,y=$('aY').value,n=y==='e'?1:2;
+  $('scT').textContent=lab('aY')+' against '+lab('aX').toLowerCase();
+  const all=R.filter(x=>x.v[k]!=null),st=Math.ceil(all.length/1500)||1,P=all.filter((_,i)=>i%st===0);
+  if(!P.length){el.innerHTML=`<text x="${W/2}" y="150" text-anchor="middle" font-size="15" fill="var(--mute)">No rows have this value</text>`;$('scN').textContent='';return}
+  const ext=a=>{const s=stat(a),d=(s.max-s.min)*.06||Math.abs(s.max)*.05||1;return [s.min-d,s.max+d]},[x0,x1]=ext(P.map(p=>p.v[k])),[y0,y1]=ext(P.map(p=>p[y])),X=v=>L+(v-x0)/(x1-x0)*(W-L-Rr),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  let s='';for(let i=0;i<5;i++){const v=y0+(y1-y0)*(i+.5)/5;s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${v.toFixed(n)}</text>`}
+  for(let i=0;i<5;i++){const v=x0+(x1-x0)*(i+.5)/5;s+=`<text x="${X(v)}" y="${H-24}" text-anchor="middle" font-size="13" fill="var(--mute)">${v.toFixed(x1-x0<8?1:0)}</text>`}
+  s+=`<text x="${(L+W-Rr)/2}" y="${H-4}" text-anchor="middle" font-size="14" fill="var(--ink)">${lab('aX')}</text>`;
+  s+=P.map(p=>`<circle cx="${X(p.v[k]).toFixed(1)}" cy="${Y(p[y]).toFixed(1)}" r="4" fill="var(--fluid)" opacity=".45"/>`).join('');
+  const G=groups(all,y,k);if(G.length>1&&G.length<=80)s+=`<path d="M${G.map(g=>X(g.v)+','+Y(g.mean)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  el.innerHTML=s;$('scN').textContent='Each dot is a row'+(st>1?` (1 in ${st} drawn)`:'')+(G.length>1&&G.length<=80?'. The dark line is the average.':'.');
+}
+const outs=x=>x.err?['','','','','','',x.err]:[fx(x.ne,5),fx(x.ns,5),fx(x.e,5),fx(x.s,5),fx((x.e/x.ne-1)*100,2),x.ns?fx((x.s/x.ns-1)*100,2):'',x.note];
+$('gh').innerHTML='<tr><th>Row</th><th>Result Eps</th><th>Result S/m</th><th>Note</th>'+COLS.map(c=>`<th>${c}</th>`).join('')+'<th></th></tr>';
+const three=(x,n)=>`<td>${n+1}</td><td class="o">${x.err?'–':fx(x.e,2)}</td><td class="o">${x.err?'–':fx(x.s,3)}</td><td class="bad">${esc(x.err||x.note||'')}</td>`;
+function grid(){
+  const last=Math.max(0,Math.ceil(data.length/PER)-1);pg=Math.min(pg,last);const a=pg*PER;
+  $('gbody').innerHTML=data.slice(a,a+PER).map((r,i)=>`<tr data-n="${a+i}">${three(res[a+i],a+i)}${COLS.map(c=>`<td><input type="text" data-c="${c}" value="${esc(r[c]??'')}" aria-label="${c}, row ${a+i+1}"></td>`).join('')}<td><button type="button" class="plain" aria-label="Delete row ${a+i+1}">Delete</button></td></tr>`).join('')||`<tr><td colspan="${COLS.length+5}">No rows yet. Add a row, load a file or build combinations.</td></tr>`;
+  $('pgN').textContent=data.length?`Rows ${a+1} to ${Math.min(a+PER,data.length)} of ${data.length.toLocaleString('en-IN')}`:'';$('pgP').disabled=!pg;$('pgX').disabled=pg>=last;
+}
+$('gbody').addEventListener('input',e=>{const c=e.target.dataset.c;if(!c)return;const tr=e.target.closest('tr'),n=+tr.dataset.n;data[n][c]=e.target.value;sample=false;res[n]=evalRow(data[n]);
+  const t=document.createElement('tr');t.innerHTML=three(res[n],n);for(let i=0;i<4;i++)tr.cells[i].innerHTML=t.cells[i].innerHTML;clearTimeout(tm);tm=setTimeout(()=>{save();analyse()},300)});
+$('gbody').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;const n=+e.target.closest('tr').dataset.n,p=pg;set(data.filter((_,i)=>i!==n),'Row deleted.');pg=p;grid()});
+$('pgP').onclick=()=>{pg--;grid()};$('pgX').onclick=()=>{pg++;grid()};
+$('rAdd').onclick=()=>set([{id:String(data.length+1),tissue:'skin',added_material:'edema',added_pct:'10'}],'Row added.',true);
+$('rCur').onclick=()=>{if(!cur)return;const o=cur,p=$('preset').value,m=$('add').value,q={id:String(data.length+1),tissue:o.lung?'lung':p==='ownskin'?'skin':p==='own'?'other':p,frequency_ghz:o.ghz,added_material:m==='own'?'other':m,added_pct:o.pct,use_factors:o.use?'yes':'no'};
+  if(p.startsWith('own')){q.normal_eps=o.eps0;q.normal_conductivity=o.sig0}if(m==='own'){q.added_eps=o.addE;q.added_conductivity=o.addS}
+  if(o.lung)q.air_pct=o.air;if(o.use){q.sex=o.sex;q.age=o.age;if(o.lung)q.height_cm=o.height;else{q.air_temp_c=o.airT;q.humidity_pct=o.rh;if($('city').value!=='own')q.city=$('city').value}}
+  for(const k in q)q[k]=String(q[k]);set([q],'Calculator inputs added as the last row.',true)};
+$('rErr').onclick=()=>{const s=pg*PER+PER;let n=res.findIndex((x,i)=>x.err&&i>=s);if(n<0)n=res.findIndex(x=>x.err);if(n<0){say('No rows have a problem.');$('rErr').textContent='No problems found';setTimeout(()=>$('rErr').textContent='Show next problem',1800);return}pg=Math.floor(n/PER);grid()};
+$('rClr').onclick=()=>set([],'All rows cleared. Undo brings them back.');
+$('rUn').onclick=()=>{if(!undo)return;data=undo;undo=null;$('rUn').disabled=true;run();say('Undone.')};
+function load(text,add,from){
+  const p=parseCSV(text);if(!p.known||!p.rows.length){say(p.known?'There are no rows under the header line.':'No known column names were found. Use the header line from the template.');$('aMsg').scrollIntoView({block:'center'});return false}
+  set(p.rows,`${p.rows.length.toLocaleString('en-IN')} rows loaded from ${from}.`+(p.unknown.length?' Columns not used: '+p.unknown.slice(0,6).join(', ')+'.':''),add);$('aMsg').scrollIntoView({block:'center'});return true;
+}
+$('fileIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1.5e7)say('That file is over 15 MB. Split it into smaller files.');else if(/\.xlsx?$/i.test(f.name))say('Save the Excel file as CSV first, then load it.');else load(await f.text(),false,'the file');e.target.value=''});
+$('pRep').onclick=()=>load($('paste').value,false,'the pasted text');$('pAdd').onclick=()=>load($('paste').value,true,'the pasted text');
+document.querySelectorAll('.ways [id^=b]').forEach(e=>e.addEventListener('input',countB));
+$('bGo').onclick=()=>{const c=combos();if(!c.err)set(c.make(),'Combinations built.')};$('bAdd').onclick=()=>{const c=combos();if(!c.err)set(c.make(),'Combinations added.',true)};
+['aT','aY','aX','aG'].forEach(i=>$(i).addEventListener('change',analyse));
+/* files */
+async function give(btn,name,text){
+  const b=$(btn),old=b.dataset.l||(b.dataset.l=b.textContent),end=t=>{b.textContent=t;setTimeout(()=>b.textContent=old,2200)};
+  if(!window.claude){ // hosted outside claude.ai: ordinary browser download
+    const u=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return end('Downloaded');
+  }
+  if(!dl){const A=$('viewC').hidden,t=A?$('fallT'):$('out');if(A)$('fall').hidden=false;t.hidden=false;t.value=text;t.scrollIntoView({block:'center'});t.focus();t.select();return end('Copy the text shown')}
+  try{await dl.save({filename:name,data:text});end('Saved')}catch(e){if(/unavailable|not_granted|capability/.test(e&&e.code)){dl=null;return give(btn,name,text)}end(e&&e.code==='rate_limited'?'Wait, then retry':'Not saved')}
+}
+const csv=R=>'\uFEFF'+R.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
+$('dTpl').onclick=()=>give('dTpl','tissue_template.csv',csv([COLS,['1','skin','1.5','','','yes','M','30','','35','Mumbai','','','edema','','','10'],['2','skin','1.5','39.43334','1.07166','yes','F','65','','30','','60','','edema','','','30'],['3','lung','1.5','','','yes','M','65','170','','','','','edema','','','24'],['4','muscle','2.45','','','','','','','','','','','blood','','','15'],['5','other','1.5','45','0.95','','','','','','','','','other','60','1.8','20']]));
+$('dRes').onclick=()=>give('dRes','tissue_results.csv',csv([COLS.concat(OUT)].concat(data.map((r,i)=>COLS.map(c=>r[c]??'').concat(outs(res[i]))))));
+$('dSum').onclick=()=>{const R=shown(),q=[['result','group_by','group','rows','average','standard_deviation','minimum','median','maximum']],f=(n,g,v,s)=>q.push([n,g,v,s.n,...[s.mean,s.sd,s.min,s.median,s.max].map(z=>fx(z,5))]);
+  for(const [k,n] of [['e','Eps'],['s','Conductivity_S_per_m']]){f(n,'all','all rows shown',stat(R.map(x=>x[k])));for(const g of ['tissue','sex','band','city','air_temp_c','added_material','added_pct','frequency_ghz'])groups(R,k,g).forEach(z=>f(n,g==='band'?'age_group':g,z.v,z))}
+  give('dSum','tissue_summary.csv',csv(q))};
+$('dMat').onclick=()=>{const A={edema:[1005,.6],blood:[1050,.52],csf:[1007,.57],fat:[911,.21]},want=$('aT').value;let n=0;const no=new Set();
+  const lines=[];res.forEach((x,i)=>{if(x.err||(want&&nk(x.v.tissue)!==want))return;const I=INFO[TIS[nk(x.v.tissue)]],q=x.v.added_pct/100,t=I&&I.d&&[I.d,I.h],m=A[ADD[nk(x.v.added_material)]]||(q?null:[0,0]);if(!t||!m){no.add(t?x.v.added_material:x.v.tissue);return}n++;
+    const nm=[x.v.tissue,data[i].id||i+1,x.v.sex[0]!=='N'?x.v.sex[0]:'',x.v.age!=null?'A'+x.v.age:'',x.v.city!=='Not given'?x.v.city:'','Add'+x.v.added_pct].filter(Boolean).join('_').replace(/[^A-Za-z0-9_.-]+/g,'');
+    lines.push(nm.padEnd(46)+' '+String(n).padStart(5)+fx(x.e,6).padStart(13)+'   1.0'+fx(x.s,6).padStart(11)+fx((1-q)*t[0]+q*m[0],0).padStart(8)+fx((1-q)*t[1]+q*m[1],2).padStart(10)+'     255    224    189')});
+  if(!n){say('No density is known for these rows, so there is nothing to put in the material file.');return}
+  if(no.size)say('Left out of the material file because no density is known: '+[...no].slice(0,8).join(', ')+(no.size>8?' and '+(no.size-8)+' more':'')+'.');
+  give('dMat','tissue_materials.txt','// Modelled values. Body parts with no known density are left out.\r\n// Material name                                   Num     Eps      Mue     Kappa      Rho        K       Red   Green   Blue\r\n'+lines.join('\r\n')+'\r\n')};
+$('saveT').onclick=()=>cur&&give('saveT','tissue_range.csv',csv([['added_pct','eps','conductivity_s_per_m','eps_change_pct','conductivity_change_pct']].concat(list(cur).map(p=>{const v=calc(cur,p);return [p,fx(v.e,5),fx(v.s,5),fx((v.e/cur.eps-1)*100,2),cur.sig?fx((v.s/cur.sig-1)*100,2):'']}))));
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+addEventListener('claude:export',e=>e.detail.setRows('#grid',data.map((r,i)=>{const o={};COLS.forEach(c=>o[c]=r[c]??'');outs(res[i]).forEach((v,k)=>o[OUT[k]]=v);return o})));
+function view(){const A=location.hash==='#analytics';$('viewC').hidden=A;$('viewA').hidden=!A;['navC','navB','navA'].forEach((n,i)=>i===(A?2:location.hash==='#body'?1:0)?$(n).setAttribute('aria-current','page'):$(n).removeAttribute('aria-current'));if(A)analyse();else if(cur){chart('g1','e',cur,1);chart('g2','s',cur,2)}}
+addEventListener('hashchange',()=>{view();location.hash==='#body'?$('parts').scrollIntoView():scrollTo(0,0)});if(location.hash==='#body')setTimeout(()=>$('parts').scrollIntoView(),300);
+function boot(d){let b=d&&d.bulk;if(!b)try{b=JSON.parse(localStorage.getItem(BK))}catch(e){}
+  if(Array.isArray(b)){data=b.filter(x=>x&&typeof x==='object');sample=false}else{data=combos().make();sample=true}res=data.map(evalRow);countB();grid();view()}
+const hot=window.claude&&window.claude.hot;
+show();
+if(hot&&hot.snapshot)hot.snapshot(()=>{keep();return !sample&&data.length<3000?{...S,bulk:data}:S});
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+const ro=new ResizeObserver(()=>{if(cur){chart('g1','e',cur,1);chart('g2','s',cur,2)}});ro.observe($('g1'));
+const ra=new ResizeObserver(()=>{if(!$('viewA').hidden)scatter(shown())});ra.observe($('sc'));
+}
+</script>
+</body>
+</html>
