@@ -47,7 +47,10 @@ These are model estimates for research, not measurements or a diagnosis. The mil
 
 Shows permittivity and conductivity with location, temperature, humidity, age and sex ignored, and with them considered. Each factor can be switched on or off.
 
-- Skin responds to all of them. Lung responds to age, sex and height, through the air it holds. No sourced formula was found for other tissues.
+- All 99 body parts of the calculator are listed, ignored and considered, with a CSV download.
+- Skin responds to all factors. Lung responds to age, sex and height, through the air it holds.
+- Other solid, water-rich parts respond to age only, by the body water formula of Wang, Fujiwara and Watanabe (2006) with Watson's (1980) body water equation for a man of 170 cm and 70 kg. The formula was made for children; using it for adults and women is an assumption. Inside the body they stay near 37 °C, so location has no effect.
+- Body fluids, fat, bone and other low-water parts, and wet skin, are left unchanged.
 - If ignored: average of male and female, age 50, 25 °C, 44% humidity.
 - The sizes of the humidity, temperature and age effects are assumptions.
 - `data/city_climate.csv` holds 27 places: average daytime highs and yearly humidity for 1961 to 1990, from currentresults.com. Coordinates are approximate.
