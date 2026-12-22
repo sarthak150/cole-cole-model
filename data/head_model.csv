@@ -1,0 +1,59 @@
+num,file_name,name,group,model,listed,density,heat,red,green,blue
+1,Skin,Skin,Head and face (head model),skin,0,1109,0.37,255,224,189
+2,CSF/Cerebral Fluid,Cerebral Fluid,Head and face (head model),csf,0,1007,0.57,148,113,176
+3,Nerve/Spinal cord,Spinal cord,Head and face (head model),nerve,0,1850,0.51,197,146,145
+4,Bone/Skull,Skull,Head and face (head model),cortical,1,1908,0.32,240,240,240
+5,Bone/Spine,Spine,Head and face (head model),cortical,1,1908,0.32,240,240,240
+70,Bone/Dens of axis,Dens of axis,Head and face (head model),cortical,1,1908,0.32,240,240,240
+71,Bone/Jaw bone,Jaw bone,Head and face (head model),cortical,1,1908,0.32,240,240,240
+72,Gland/Parotid gland,Parotid gland,Head and face (head model),t72,1,1048,0.51,137,118,143
+9,Muscle/Skeletal muscle,Skeletal muscle,Head and face (head model),muscle,0,1090,0.49,197,140,114
+74,Gland/Lacrimal glands,Lacrimal glands,Head and face (head model),t74,1,1028,0.44,137,118,143
+75,CSF/Spinal canal,Spinal canal,Head and face (head model),csf,1,1007,0.57,148,113,176
+76,Bone/Hard palate,Hard palate,Head and face (head model),cortical,1,1908,0.32,240,240,240
+77,Cerebellum/Cerebellum,Cerebellum,Head and face (head model),cerebellum,0,1045,0.51,197,146,145
+78,Tongue,Tongue,Head and face (head model),tongue,0,1090,0.49,231,158,169
+15,Air/Pharynx,Pharynx,Head and face (head model),air,0,1,0.03,150,150,150
+81,Bone/Horn of mandible,Horn of mandible,Head and face (head model),cortical,1,1908,0.32,240,240,240
+82,Cartilage/Nasal septum,Nasal septum,Head and face (head model),cartilage,1,1100,0.49,162,156,64
+83,White matter,White matter,Head and face (head model),white,0,1041,0.48,125,125,125
+84,Air/Superior sagittal sinus,Superior sagittal sinus,Head and face (head model),air,0,1,0.03,150,150,150
+85,Cerebellum/Medulla oblongata,Medulla oblongata,Brain regions (head model),cerebellum,1,1045,0.51,197,146,145
+22,Fat/Fat,"Fat, average",Head and face (head model),fatavg,1,911,0.21,231,203,155
+23,Blood pool,Blood pool,Head and face (head model),blood,0,1050,0.52,183,0,4
+89,Gray-Matter/Frontal lobes,Frontal lobes,Brain regions (head model),grey,1,1045,0.55,100,100,100
+26,Bone/Bone marrow,"Bone marrow, red",Head and face (head model),marrowred,1,1029,0.28,150,150,150
+91,Cerebellum/Pones,Pons,Brain regions (head model),cerebellum,1,1045,0.51,197,146,145
+92,CSF/Third ventricle,Third ventricle,Head and face (head model),csf,1,1007,0.57,148,113,176
+30,Cartilage/Cartilage,Cartilage,Head and face (head model),cartilage,0,1100,0.49,162,156,64
+95,Gray-Matter/Occipital lobes,Occipital lobes,Brain regions (head model),grey,1,1045,0.55,100,100,100
+96,Gray-Matter/Hippocampus,Hippocampus,Brain regions (head model),grey,1,1045,0.55,100,100,100
+97,Gland/Pituitary gland,Pituitary gland,Brain regions (head model),gland,1,1050,0.52,137,118,143
+98,Fat/Fat,Fat,Head and face (head model),fatavg,0,911,0.21,231,203,155
+99,Bone/Uncus (ear bones),Ear bones,Head and face (head model),cortical,1,1908,0.32,240,240,240
+100,Cartilage/Turbinates,Turbinates,Head and face (head model),cartilage,1,1100,0.49,162,156,64
+101,Gray-Matter/Caudate nucleus,Caudate nucleus,Brain regions (head model),grey,1,1045,0.55,100,100,100
+102,Muscle/Zygoma,Zygoma muscle,Head and face (head model),muscle,1,1090,0.49,197,140,114
+103,Gray-Matter/Insula cortex,Insula cortex,Brain regions (head model),grey,1,1045,0.55,100,100,100
+104,Air/Sinuses (mounth cavity),Sinuses (mounth cavity),Head and face (head model),air,0,1,0.03,150,150,150
+105,Gray-Matter/Putamen,Putamen,Brain regions (head model),grey,1,1045,0.55,100,100,100
+106,Nerve/Optic nerve,Optic nerve,Brain regions (head model),nerve,1,1075,0.49,197,146,145
+107,Gray-Matter/Internal capsule,Internal capsule,Brain regions (head model),grey,1,1045,0.55,100,100,100
+108,Gray-Matter/Septum pellucidium,Septum pellucidum,Brain regions (head model),grey,1,1045,0.55,100,100,100
+109,Gray-Matter/Thalamus,Thalamus,Brain regions (head model),grey,1,1045,0.55,100,100,100
+110,Eye/Eyeball,Eyeball,Head and face (head model),sclera,1,1005,0.59,145,255,251
+111,Nerve/Corpus collosum,Corpus callosum,Brain regions (head model),nerve,1,1075,0.49,197,146,145
+112,Gray-Matter/Special region,"Grey matter, special region",Brain regions (head model),grey,1,1045,0.55,100,100,100
+113,Cerebral falx (Dura),Falx (dura fold),Brain regions (head model),dura,1,1174,0.44,,,
+114,Gray-Matter/Temporal lobes,Temporal lobes,Brain regions (head model),grey,1,1045,0.55,100,100,100
+115,CSF/Fourth ventricle,Fourth ventricle,Head and face (head model),csf,1,1007,0.57,148,113,176
+116,Fat/Frontal portion eyes,Fat behind the front of the eyes,Head and face (head model),fatavg,1,911,0.21,231,203,155
+117,Gray-Matter/Parietal lobes,Parietal lobes,Brain regions (head model),grey,1,1045,0.55,100,100,100
+118,Gray-Matter/Amygdala,Amygdala,Brain regions (head model),grey,1,1045,0.55,100,100,100
+119,Eye/Eye,Eye fluid (head model),Head and face (head model),vitreous,1,1005,0.59,145,255,251
+120,Gray-Matter/Globus pallidus,Globus pallidus,Brain regions (head model),grey,1,1045,0.55,100,100,100
+121,Eye/Lens,"Eye lens, nucleus",Head and face (head model),lensnucleus,1,1076,0.43,0,0,0
+122,CSF/Cerebral aquaduct,Cerebral aqueduct,Head and face (head model),csf,1,1007,0.57,148,113,176
+123,CSF/Lateral ventricles,Lateral ventricles,Head and face (head model),csf,1,1007,0.57,148,113,176
+124,Gray-Matter/Prefrontal lobes,Prefrontal lobes,Brain regions (head model),grey,1,1045,0.55,100,100,100
+125,Bone/Teeth,Teeth,Head and face (head model),cortical,0,1908,0.32,240,240,240
