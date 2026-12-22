@@ -40,4 +40,5 @@ These are model estimates for research, not measurements or a diagnosis. The mil
 - `data/tissues.csv`: Cole-Cole parameters.
 - `data/primary_head_0.5_to_4.5GHz.csv`: original head and brain values.
 - `data/body_model.csv`: original 5.8 GHz body values and the model used for each row.
+- `downloads/`: ready material files for the whole body and the head.
 - `data/head_model.csv`, `data/gland_tables.json`: head model settings.

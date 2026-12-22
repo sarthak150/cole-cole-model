@@ -210,7 +210,7 @@ input[type=file]{width:100%;min-height:44px}.plain{background:none;color:var(--i
 <style>
 .eq{font-size:clamp(17px,2.2vw,23px);line-height:1.9;font-weight:600;background:var(--field);border:1px solid var(--mute);border-radius:8px;padding:10px 18px;margin:0 0 14px;overflow-x:auto}.eq i{font-style:italic}
 .defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 40px;margin:18px 0 0}.defs dt{font-weight:800;font-size:18px}.defs dd{margin:2px 0 0;max-width:56ch}
-#viewD td.l,#viewD th.l{text-align:left}#viewD .plots figure svg{height:260px}#viewD .scroll table{min-width:620px}
+#viewD td.l,#viewD th.l{text-align:left}#viewD .plots figure svg{height:260px}#viewD .scroll table{min-width:620px}#notes td{vertical-align:top}#notes tbody td.l:first-child{font-weight:600}
 </style>
 <main id="viewD" hidden>
 <section class="band top"><div class="in"><h1>Basics and data</h1><p>What the numbers mean, how the Cole-Cole model makes them, and the original data to check it against.</p>
@@ -228,8 +228,21 @@ input[type=file]{width:100%;min-height:44px}.plain{background:none;color:var(--i
 <section class="band"><div class="in"><h2>Original data against the model</h2><p class="mute">The values as they were given, beside what the model calculates at the same frequency.</p>
 <div class="pick"><label>Data set<select id="pS"><option value="head">Head and brain, 58 materials</option><option value="body">Whole body with lungs, 132 materials</option></select></label><label>Frequency<select id="pF"></select></label><label>Find a material<input type="text" id="pQ" autocomplete="off" placeholder="lung, skull, CSF"></label></div>
 <div class="tall scroll"><table class="num"><thead><tr><th class="l">Num</th><th class="l">Material</th><th>Given Eps</th><th>Given S/m</th><th>Model Eps</th><th>Model S/m</th><th class="l">Model used</th></tr></thead><tbody id="pB"></tbody></table></div><p class="mute" id="pN" style="margin:12px 0 0"></p>
+<p style="margin:12px 0 0"><a style="color:inherit" href="#notes" id="toNotes">Read the notes on this data</a></p>
 <div class="btns"><button type="button" id="pD1">Download head data (CSV)</button><button type="button" id="pD2">Download body data (CSV)</button><button type="button" id="pD3">Download Cole-Cole parameters (CSV)</button></div>
 <details><summary>Where the data comes from</summary><ul style="margin:0;padding-left:20px;max-width:75ch"><li>Cole-Cole parameters: C. Gabriel and S. Gabriel, 1996, as served by <a href="https://webnir.eu/04-Dosimetry/04-Gabriel.php?lang=gb">WebNIR</a>. The average fat, red bone marrow and lens nucleus sets are from the same work, and were accepted because they reproduce the head data.</li><li>Head and brain: Department of Electrical Engineering, Imam Khomeini International University (IKIU), Qazvin, Iran, version 2008, at nine frequencies from 0.5 to 4.5 GHz.</li><li>Whole body: a CST voxel body material file, version 2009, at 5.8 GHz.</li></ul></details></div></section>
+<section class="band range" id="notes"><div class="in"><h2>Notes on the original data</h2><p>What we found when checking the files, and what this site does about it.</p>
+<div class="scroll"><table><thead><tr><th class="l">Where</th><th class="l">What the file says</th><th class="l">What looks right</th><th class="l">What this site uses</th></tr></thead><tbody>
+<tr><td class="l">Head, 4.5 GHz: Fat/Frontal portion eyes (116)</td><td class="l">Conductivity 3.5799 S/m, density 1045, the same as grey matter</td><td class="l">0.5890 S/m and 911, like the other fat rows</td><td class="l">The corrected fat values</td></tr>
+<tr><td class="l">Head, all frequencies: Nerve/Spinal cord (3)</td><td class="l">Density 1850 kg/m³</td><td class="l">Probably 1075, like the other nerve rows. Not confirmed</td><td class="l">The file's 1850, unchanged</td></tr>
+<tr><td class="l">Body, 5.8 GHz: Lung deflated (76)</td><td class="l">Eps 20.60 and 2.067 S/m, the same as Lung inflated</td><td class="l">The published airless lung is 43.75 and 4.821 S/m</td><td class="l">The file's value in the body files. The calculator has the published airless lung</td></tr>
+<tr><td class="l">Body, 5.8 GHz: pregnancy and fetus (200 to 220)</td><td class="l">For example, fetus skull 12.45 and 0.143 S/m</td><td class="l">These do not look like 5.8 GHz values. The skull matches hard bone near 0.9 GHz</td><td class="l">The file's values, unchanged at every frequency</td></tr>
+<tr><td class="l">Head: parotid (72) and lacrimal (74) glands</td><td class="l">Values that do not follow the published gland</td><td class="l">Unknown source</td><td class="l">The file's values from 0.5 to 4.5 GHz, and none outside that</td></tr>
+</tbody></table></div>
+<h2 style="margin-top:34px">Lung from 1 MHz to 6 GHz</h2><p>The body file gives the lung at 5.8 GHz only. The other rows follow the published inflated lung, scaled to pass through that value. The scaling is an assumption, and values below about 100 MHz are less certain.</p>
+<div class="scroll"><table class="num"><thead><tr><th class="l">Frequency</th><th>Eps, body file lung</th><th>S/m, body file lung</th><th>Eps, published inflated lung</th><th>S/m, published inflated lung</th></tr></thead><tbody id="lgB"></tbody></table></div>
+<h2 style="margin-top:34px">Ready files</h2><p>Normal values, one material file for each frequency, plus one table of them all. Test one file in your simulation software before using the rest.</p>
+<ul><li><a style="color:inherit" href="downloads/Body_model_1MHz_to_6GHz.zip" download>Whole body with lungs, 69 frequencies from 1 MHz to 6 GHz (ZIP)</a></li><li><a style="color:inherit" href="downloads/Head_model_0.5_to_4.5GHz.zip" download>Head and brain, 41 frequencies from 0.5 to 4.5 GHz (ZIP)</a></li></ul></div></section>
 </main>
 
 <footer class="band notes"><div class="in"><h2>What the numbers assume</h2><ul>
@@ -690,9 +703,11 @@ function primary(){const head=$('pS').value==='head',g=$('pF').value,q=$('pQ').v
   $('pB').innerHTML=R.filter(x=>!q||(x.m+' '+x.u).toLowerCase().includes(q)).map(x=>`<tr${far(x)?' class="me"':''}><td class="l">${x.n}</td><td class="l">${esc(x.m)}</td><td>${fx(x.e,n)}</td><td>${fx(x.s,n)}</td><td>${x.v?fx(x.v.e,n):'–'}</td><td>${x.v?fx(x.v.s,n):'–'}</td><td class="l">${esc(x.u)}</td></tr>`).join('')||'<tr><td class="l" colspan="7">No material matches.</td></tr>';
   const b=R.filter(far);$('pN').textContent=b.length?`Highlighted: ${b.map(x=>x.m).join(', ')} does not match the model. The given row holds grey matter values, which looks like a copying mistake.`:'Every modelled row agrees with the given values to within 0.1%.'}
 $('pS').addEventListener('input',()=>{pFreq();primary()});['pF','pQ'].forEach(i=>$(i).addEventListener('input',primary));
+$('toNotes').onclick=e=>{e.preventDefault();$('notes').scrollIntoView()};
 $('pD1').onclick=()=>give('pD1','primary_head_0.5_to_4.5GHz.csv',csv([['frequency_ghz','num','material','eps','conductivity_s_per_m']].concat(Object.keys(HEAD_DATA).sort((a,b)=>a-b).flatMap(g=>HEAD_ROWS.map((h,i)=>[g,h[0],h[1],...HEAD_DATA[g][i]])))));
 $('pD2').onclick=()=>give('pD2','primary_body_5.8GHz.csv',csv([['num','material','eps','conductivity_s_per_m','density_kg_m3','heat_w_mk','heat_capacity_j_gk','blood_flow_w_m3k','metabolism_w_m3']].concat(BODY_ROWS.map(b=>[b[0],b[1],b[3],b[4],...b.slice(5,10)]))));
 $('pD3').onclick=()=>give('pD3','cole_cole_parameters.csv',csv([['tissue','eps_inf','sigma','d1','tau1_s','a1','d2','tau2_s','a2','d3','tau3_s','a3','d4','tau4_s','a4']].concat(DT.map(([k,n])=>[n,G[k][0],G[k][1],...G[k].slice(2).flatMap(p=>[p[0],+p[1].toPrecision(6),p[2]])]))));
+$('lgB').innerHTML=[.001,.01,.1,.433,.915,1.5,2.45,3.5,5.8,6].map(g=>{const a=bodyVal(BODY_ROWS.find(b=>b[0]===22),g),b=normal('lunginf',g,0);return `<tr${g===5.8?' class="me"':''}><td class="l">${g<1?mhz(g)+' MHz':g+' GHz'}${g===5.8?' (given)':''}</td><td>${fx(a.e,2)}</td><td>${fx(a.s,3)}</td><td>${fx(b.e,2)}</td><td>${fx(b.s,3)}</td></tr>`}).join('');
 pFreq();
 new ResizeObserver(()=>{if(!$('viewD').hidden)worked()}).observe($('dG1'));
 function view(){const A=location.hash==='#analytics';const DD=location.hash==='#data';$('viewC').hidden=A||DD;$('viewA').hidden=!A;$('viewD').hidden=!DD;if(DD){worked();primary()}['navC','navB','navA','navD'].forEach((n,i)=>i===(A?2:DD?3:location.hash==='#body'?1:0)?$(n).setAttribute('aria-current','page'):$(n).removeAttribute('aria-current'));if(A)analyse();else if(!DD&&cur){chart('g1','e',cur,1);chart('g2','s',cur,2)}}
